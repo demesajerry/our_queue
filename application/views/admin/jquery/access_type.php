@@ -102,7 +102,7 @@ $(document).ready(function() {
         data:{a_id:a_id},
         success: function(data){
           view_exempted(at_id);
-          $('#alert-exempted').show().html('Link has been removed from the access.').fadeOut().fadeIn().fadeOut().fadeOut().fadeIn().fadeOut();
+           toastr.info('Link has been deleted!');
           $('#exemp_client').val('').change();
         }
       });
@@ -175,7 +175,7 @@ $('#add_link').click(function(e){
       data:{link_id:link_id,at_id:at_id },
       success: function(data){
         view_exempted(data);
-        $('#alert-exempted').show().html('Link has been added.').fadeOut().fadeIn().fadeOut().fadeOut().fadeIn().fadeOut();
+       toastr.success('Link has been added!');
         $('#links').val('').change();
       }
     });

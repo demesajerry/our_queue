@@ -53,27 +53,28 @@ $labels = "Access Type";
                             <td><?php echo $value->{$id_name}; ?></td>
                             <td><?php echo $value->{$table}; ?></td>
                             <td><?php echo ($value->status=='0')?'ENABLED':'DISABLED'; ?></td>
-                            <td>            
-                              <a class="edit_modal" href="#"  title="edit"
-                              id="<?php echo $value->{$id_name}; ?>" 
-                              dbval="<?php echo $value->{$table}; ?>" 
-                              status="<?php echo $value->status; ?>" 
-                              >
-                                   <i class="fa fa-edit"></i> 
-                               </a> |
-                              <a class="delete_modal" href="#" title="delete" 
-                              id="<?php echo $value->{$id_name}; ?>" 
-                              dbval="<?php echo $value->{$table}; ?>" 
-                              status="<?php echo $value->status; ?>" 
-                              >
-                                   <i class="fa fa-remove"></i> 
-                               </a>  |
-                              <a class="links" href="javascript:void(0)" 
-                              title="Add Accessible Links" 
-                              at_id="<?php echo $value->{$id_name}; ?>" 
-                              access_type="<?php echo $value->{$table}; ?>">
-                                <i class="fa fa-share-square fa-lg"></i>
-                              </a>
+                            <td>    
+                              <center>
+                                <div class="btn-group">
+                                  <button type="button" class="btn btn-primary btn-sm edit_modal"title="edit"
+                                  id="<?php echo $value->{$id_name}; ?>" 
+                                  dbval="<?php echo $value->{$table}; ?>" 
+                                  status="<?php echo $value->status; ?>">
+                                    <i class="fa fa-edit"></i>
+                                  </button>
+                                  <button type="button" class="btn btn-danger btn-sm delete_modal" title="delete" 
+                                    id="<?php echo $value->{$id_name}; ?>" 
+                                    dbval="<?php echo $value->{$table}; ?>" 
+                                    status="<?php echo $value->status; ?>">
+                                    <i class="fa fa-trash"></i>
+                                  </button>
+                                  <button type="button" class="btn btn-info btn-sm" title="Add Accessible Links"
+                                  at_id="<?php echo $value->{$id_name}; ?>" 
+                                  access_type="<?php echo $value->{$table}; ?>">
+                                    <i class="fa fa-share-square fa-lg"></i>
+                                  </button>
+                                </div> 
+                              </center>
                             </td>
                         </tr>
 

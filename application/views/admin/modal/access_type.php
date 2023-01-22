@@ -88,9 +88,6 @@ $labels = "Access Type";
                 </div>
               </div>
               <div class="form-row">
-                <div class="col-sm-12 col-xs-12 alert alert-info" id="alert-exempted">
-
-                </div>
                 <div class="col-sm-12 col-xs-12">
                   <div class="info-box main-box table-responsive">
                     <table class="table table-striped table-bordered table-hover" id="links_table" width="100%">

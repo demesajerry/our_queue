@@ -54,30 +54,34 @@ $labels = "Link";
                   <td><?php echo $value->{$id_name}; ?></td>
                   <td><?php echo $value->label; ?></td>
                   <td><?php echo ($value->status=='0')?'ENABLED':'DISABLED'; ?></td>
-                  <td>            
-                    <a class="edit_modal" href="#"  title="edit"
-                    id="<?php echo $value->{$id_name}; ?>" 
-                    dbval="<?php echo $value->{$table}; ?>" 
-                    status="<?php echo $value->status; ?>" 
-                    icon="<?php echo $value->icon; ?>" 
-                    label="<?php echo $value->label; ?>" 
-                    multiple="<?php echo $value->multiple; ?>" 
-                    parent_id="<?php echo $value->parent_id; ?>" 
-                    arrangement="<?php echo $value->arrangement; ?>" 
-                    >
-                         <i class="fa fa-edit"></i> 
-                     </a> |
-                    <a class="delete_modal" href="#" title="delete" 
-                    id="<?php echo $value->{$id_name}; ?>" 
-                    dbval="<?php echo $value->{$table}; ?>" 
-                    status="<?php echo $value->status; ?>" 
-                    icon="<?php echo $value->icon; ?>" 
-                    label="<?php echo $value->label; ?>" 
-                    multiple="<?php echo $value->multiple; ?>" 
-                    parent_id="<?php echo $value->parent_id; ?>" 
-                    >
-                         <i class="fa fa-trash"></i> 
-                     </a>  
+                  <td>
+                    <center>
+                      <div class="btn-group">
+                        <button type="button" class="btn btn-primary btn-sm edit_modal"title="edit"
+                        id="<?php echo $value->{$id_name}; ?>" 
+                        dbval="<?php echo $value->{$table}; ?>" 
+                        status="<?php echo $value->status; ?>" 
+                        icon="<?php echo $value->icon; ?>" 
+                        label="<?php echo $value->label; ?>" 
+                        multiple="<?php echo $value->multiple; ?>" 
+                        parent_id="<?php echo $value->parent_id; ?>" 
+                        arrangement="<?php echo $value->arrangement; ?>" 
+                        >
+                          <i class="fa fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete_modal" title="delete" 
+                        id="<?php echo $value->{$id_name}; ?>" 
+                        dbval="<?php echo $value->{$table}; ?>" 
+                        status="<?php echo $value->status; ?>" 
+                        icon="<?php echo $value->icon; ?>" 
+                        label="<?php echo $value->label; ?>" 
+                        multiple="<?php echo $value->multiple; ?>" 
+                        parent_id="<?php echo $value->parent_id; ?>" 
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
+                      </div> 
+                    </center>
                   </td>
               </tr>
               <?php 
