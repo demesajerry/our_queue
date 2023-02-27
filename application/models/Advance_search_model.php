@@ -123,7 +123,7 @@
 
 		public function edit_users($data,$uid){
 			$this->db->where('uid', $uid); 
-			$this->db->update(ERDBDTRS.'.users', $data); 
+			$this->db->update('users', $data); 
 			//echo $this->db->last_query();exit();
 		}
 

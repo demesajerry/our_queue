@@ -2,7 +2,7 @@
 	class Users_model extends CI_Model
 	{
 
-		var $column_search = array('fname','lname','mname','concat(lname,", ",fname," ",mname)','concat(lname," ",fname," ",mname)','concat(fname,", ",mname," ",lname)'); //set column field database for datatable searchable 
+		var $column_search = array('first_name','last_name','middle_name','concat(last_name,", ",first_name," ",middle_name)','concat(first_name,", ",last_name)'); //set column field database for datatable searchable 
 
 		public function __construct()
 		{
@@ -16,16 +16,8 @@
 		}
 
 		public function _get_datatables_query(){
-			$this->db->join(ERDBDTRS.'.divunit b', "b.divunit_id = a.division","LEFT");
-			$this->db->join(ERDBDTRS.'.divunit c', "c.divunit_id = a.unit","LEFT");
-			if($this->input->post("div_id")){
-            	$this->db->where("a.division", $this->input->post("div_id"));
-			}
-			if($this->input->post("privilege")){
-            	$this->db->LIKE("a.privilege", $this->input->post("privilege"));
-			}
-			if(array_intersect($this->session->userdata('logged_in')->privilege,[3,5,6])){
-            	$this->db->where("a.uid",$this->session->userdata('logged_in')->uid);
+			if($this->input->post("access")){
+            	$this->db->LIKE("access", $this->input->post("access"));
 			}
 	        $i=0;
 	        foreach ($this->column_search as $item) // loop column 
@@ -52,8 +44,8 @@
 		}
 
 		public function get_users_list(){
-			$this->db->select('a.*, b.divunit_abv as div_abv, c.divunit_abv as unit_abv');
-			$this->db->from(ERDBDTRS.'.users a');
+			$this->db->select('a.*');
+			$this->db->from('users a');
 	        $this->_get_datatables_query();
 	        if($_POST['length'] != -1)
 	        $this->db->limit($_POST['length'], $_POST['start']);
@@ -63,21 +55,20 @@
 
 		public function count_all(){
 			$this->db->select('count(*)');
-			$this->db->from(ERDBDTRS.'.users a');
+			$this->db->from('users');
 	        $this->_get_datatables_query();
 			return $this->db->count_all_results();
 		}
 
 		public function edit_users($data,$uid){
 			$this->db->where('uid', $uid); 
-			$this->db->update(ERDBDTRS.'.users', $data); 
+			$this->db->update('users', $data); 
 			//echo $this->db->last_query();exit();
 		}
 
 		public function users_details_json($uid){
-		$query = $this->db->select("uid, userid, idnum, fname, lname, mname, middle_initial, suffix, item_code_id, position, division, unit, employmentStatus, bday, address, email, username, userdp, privilege, access, home_page, IF(signature IS NULL OR signature = '', 0, 1) AS has_signed, 
-		IF(sign_initial IS NULL OR sign_initial = '', 0, 1) AS has_initial_signed, provCode, citymunCode, brgyCode, province, citymun, brgy,official_station, bank_acc_no, is_included, is_disabled")
-		->from(ERDBDTRS . '.users')
+		$query = $this->db->select("*")
+		->from('users')
 		->where('uid',$uid)
 		->get();
 		return $query->row();

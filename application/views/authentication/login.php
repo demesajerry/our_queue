@@ -1,84 +1,135 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <style>
-  body {
-  background-image:url(<?php echo base_url('assets/images/ERDB_Building.jpg'); ?>) !important; 
-  background-repeat:no-repeat !important;/*we want to have one single image not a repeated one*/  
-  background-size:cover !important;
-  overflow-y: hidden !important;
-  }
-  </style>
+  <link rel="manifest" href="<?= base_url(); ?>/manifest.json">
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>ERDB - DTS | Log in</title>
-  <link rel="icon" href="<?php echo base_url('assets/images/ERDB-Logo_nobg.jpg'); ?>">
-  <!-- Tell the browser to be responsive to screen width -->
-  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-  <!-- Bootstrap 3.3.7 -->
-  <link rel="stylesheet" href="<?php echo base_url(); ?>assets/bower_components/bootstrap/dist/css/bootstrap.min.css">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="<?php echo base_url(); ?>assets/bower_components/font-awesome/css/font-awesome.min.css">
-  <!-- Ionicons -->
-  <link rel="stylesheet" href="<?php echo base_url(); ?>assets/bower_components/Ionicons/css/ionicons.min.css">
-  <!-- Theme style -->
-  <link rel="stylesheet" href="<?php echo base_url(); ?>assets/dist/css/AdminLTE.min.css">
-  <!-- Google Font -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
-  <script src="<?php echo base_url(); ?>assets/bower_components/jquery/dist/jquery.min.js"></script>
-  <link rel="stylesheet" href="<?php echo base_url(); ?>assets/js/toastr/toastr.min.css">
-  <script src="<?php echo base_url(); ?>assets/js/toastr/toastr.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LB E-BOSS</title>
 
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/fontawesome-free/css/all.min.css">
+  <!-- icheck bootstrap -->
+  <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="<?= base_url() ?>assets/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/toastr/toastr.min.css">
+  <style type="text/css">
+      #loader{
+        display: none;
+        position: fixed;
+        left: 0%;
+        top: 0%;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        background: rgba(0,0,0,0.6);
+      }
+      #loader2{
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+      }
+      .red{
+        border:  2px solid red;
+      }
+      .red_text{
+        color:  red;
+      }
+      .responsive-image {
+        max-width: 100%; /* set the maximum width of the image to 100% of its parent container */
+        max-height: 100%; /* set the maximum height of the image to 100% of its parent container */
+        display: block; /* set the display property to block to prevent any padding/margin issues */
+      }
+  </style>
 </head>
 <body class="hold-transition login-page">
 <div class="login-box">
-  <div class="login-logo" style="background-color: rgba(0, 184, 0, 0.3);text-shadow: 0 0 5px #F0FFFF;">
-      <span><b>Document Management & Tracking System</b></span>
-  </div>
   <!-- /.login-logo -->
-  <div class="login-box-body">
-    <form  method="post">
-      <div class="form-group has-feedback">
-        <input type="text" class="form-control" id="username" placeholder="Username">
-        <span class="glyphicon glyphicon-user form-control-feedback"></span>
-      </div>
-      <div class="form-group has-feedback">
-        <input type="password" id="password" class="form-control" placeholder="Password">
-        <span class="glyphicon glyphicon-lock form-control-feedback"></span>
-      </div>
-<!--       <div class="form-group has-feedback">
-        <input type="text" id="captcha" class="form-control" placeholder="Captcha" required="required">
-        <span class="form-control-feedback span-captcha"><img id="captcha_code" src="<?php echo base_url();?>/General/captcha_generator" /></span>
-      </div>
-      <div>
-        <button class="btnRefresh" id="refreshCaptcha">Refresh Captcha</button>
-      </div>
- -->      
+  <div class="card card-outline card-primary">
+    <div class="card-header text-center">
+      <img src="<?= base_url('assets/images/bagong_los_banos.jpg'); ?>" alt="Image" class="responsive-image">
+    </div>
+    <div class="card-body">
+      <p class="login-box-msg">Sign in to start your session</p>
+
+      <form method="post">
+        <div class="input-group mb-3">
+          <input type="text" class="form-control" placeholder="Username" id="username">
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-user"></span>
+            </div>
+          </div>
+        </div>
+        <div class="input-group mb-3">
+          <input type="password" class="form-control" placeholder="Password" id="password">
+          <div class="input-group-append">
+            <div class="input-group-text">
+              <span class="fas fa-lock"></span>
+            </div>
+          </div>
+        </div>
         <div class="row">
-        <div class="col-xs-4">
+          <div class="col-8">
+            <div class="icheck-primary">
+              <input type="checkbox" id="remember_me" name="remember_me">
+              <label for="remember_me">
+                Remember Me
+              </label>
+            </div>
+            <ul>
+              <li>
+                <a href="#" id="forgot">I forgot my password</a>
+              </li>
+              <li>
+                <a href="<?= base_url("Registration/") ?>" class="text-center">Click here to Register</a>
+              </li>
+            </ul>
+          </div>
+          <!-- /.col -->
+          <div class="col-4">
+            <button type="button" class="btn btn-primary btn-block" id="btnlogin">Sign In</button>
+          </div>
+          <!-- /.col -->
         </div>
-<!--         <div class="col-xs-4">
-          <button type="button" id="btnreg" class="btn btn-warning btn-block btn-flat">Register</button>
-        </div>
- -->        <!-- /.col -->
-        <div class="col-xs-4">
-          <button type="button" id="register" class="btn btn-warning btn-block btn-flat">Register</button>
-        </div>
-        <div class="col-xs-4">
-          <button type="button" id="btnlogin" class="btn btn-primary btn-block btn-flat">Sign In</button>
-        </div>
-        <!-- /.col -->
+      </form>
+
+<!--       <div class="social-auth-links text-center mt-2 mb-3">
+        <a href="#" class="btn btn-block btn-primary">
+          <i class="fab fa-facebook mr-2"></i> Sign in using Facebook
+        </a>
+        <a href="#" class="btn btn-block btn-danger">
+          <i class="fab fa-google-plus mr-2"></i> Sign in using Google+
+        </a>
       </div>
-    </form>
+ -->      <!-- /.social-auth-links -->
+
+<!--        <p class="mb-1">
+        <a href="#" id="forgot">I forgot my password</a>
+      </p>
+      <p class="mb-0">
+        <a href="<?= base_url("Registration/") ?>" class="text-center">Click here to Register</a>
+      </p>
+ -->    </div>
+    <!-- /.card-body -->
   </div>
-  <!-- /.login-box-body -->
+  <!-- /.card -->
 </div>
 <!-- /.login-box -->
-
-<!-- jQuery 3 -->
-<script src="<?php echo base_url(); ?>assets/bower_components/jquery/dist/jquery.min.js"></script>
-<!-- Bootstrap 3.3.7 -->
-<script src="<?php echo base_url(); ?>assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
-
+<!-- jQuery -->
+<script src="<?= base_url() ?>assets/plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="<?= base_url() ?>assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+<script src="<?= base_url() ?>assets/dist/js/adminlte.min.js"></script>
+<script src="<?= base_url() ?>assets/plugins/toastr/toastr.min.js"></script>
+<?php  $this->load->view('authentication/spinner'); ?>
+<?php  $this->load->view('authentication/modal'); ?>
+<?php  $this->load->view('authentication/js'); ?>
 </body>
 </html>

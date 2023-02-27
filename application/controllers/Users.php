@@ -18,13 +18,6 @@ class Users extends MY_Controller {
 		$this->data['content'] = 'users/list';
 		$this->data['at_list'] = $this->Admin_model->at_list('access_type');
 		$this->data['link_list'] = $this->Admin_model->list('link');
-		$this->data['positions'] = $this->Admin_model->list(ERDBDTRS.'.positions');
-		$this->data['province'] = $this->Admin_model->list(ERDBDTRS.'.refprovince');
-		$this->data['official_station'] = $this->Admin_model->list(ERDBDTRS.'.official_station');
-		$where = new stdClass();
-		$where->unit_parent = 0;
-		$this->data['division'] = $this->General_model->list_dynamic(ERDBDTRS.'.divunit',$where);
-		$this->data['divunit'] = $this->Admin_model->division();
 		$this->load->view('template/admin', $this->data);
 	}
 
@@ -175,39 +168,17 @@ class Users extends MY_Controller {
 	public function add_users()
 	{
 		$this->load->model('Users_model', '', TRUE);
-		$imagedata = $_POST["display_pic"];
-
 		$data1 = array();
-		$data1["fname"] = $this->input->post('fname');
-		$data1["lname"] = $this->input->post('lname');
-		$data1["mname"] = $this->input->post('mname');
-		$data1["middle_initial"] = $this->input->post('middle_initial');
-		$data1["suffix"] = $this->input->post('suffix');
-		$data1["position"] = $this->input->post('position');
-		$data1["division"] = $this->input->post('division');
-		$data1["unit"] = $this->input->post('unit');
-		$data1["employmentStatus"] = $this->input->post('employmentStatus');
-		$data1["bday"] = date( 'Y-m-d', strtotime($this->input->post('bday')) );
-		$data1["idnum"] = $this->input->post('idnum');
-		$data1["email"] = $this->input->post('email');
-		// $data1["privilege"] = $this->input->post('privilege');
+		$data1["first_name"] = $this->input->post('first_name');
+		$data1["last_name"] = $this->input->post('last_name');
+		$data1["middle_name"] = $this->input->post('middle_name');
 		$data1["username"] = $this->input->post('username');
+		$data1["mobile_number"] = $this->input->post('mobile_number');
 		$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
-		$data1["provCode"] = $this->input->post('provCode');
-		$data1["citymunCode"] = $this->input->post('citymunCode');
-		$data1["brgyCode"] = $this->input->post('brgyCode');
-		$data1["province"] = $this->input->post('province');
-		$data1["citymun"] = $this->input->post('citymun');
-		$data1["brgy"] = $this->input->post('brgy');
-		$data1["official_station"] = $this->input->post('official_station');
-		$data1["bank_acc_no"] = $this->input->post('bank_acc_no');
-
-		$data2 = array();
-		$data1["username"] = $this->input->post('username');
+		$data1["email"] = $this->input->post('email');
+		$data1["mobile_number"] = $this->input->post('mobile_number');
+		$data1["is_disabled"] = 0;
 		$data1["home_page"] = $this->input->post('home_page');
-		if($this->input->post('password')!=''){
-			$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
-		}
 		$access = $this->input->post('access');
 		if($access){
 			foreach($access as $key=>$acc){
@@ -221,42 +192,7 @@ class Users extends MY_Controller {
 		}else{
 			$data1["access"] = 0;
 		}
-
-		$privilege = $this->input->post('privilege');
-		if($privilege){
-			foreach($privilege as $key=>$priv){
-				if($key=='0'){
-				$data1["privilege"] = $priv;
-				}
-				else{
-				$data1["privilege"] .= ','.$priv;
-				}
-			}
-		}else{
-			$data1["privilege"] = 0;
-		}
-
-		$id = $this->Users_model->add_users($data1,ERDBDTRS . '.users');
-
-		if($imagedata != 'data:,'){
-			$image_array_1 = explode(";", $imagedata);
-
-			$image_array_2 = explode(",", $image_array_1[1]);
-
-			$imagedata = base64_decode($image_array_2[1]);
-
-			//add file name
-			$imageName = 'user'.$id.'.jpg';
-			//upload image
-			file_put_contents("assets/images/user_photo/".$imageName, $imagedata);
-		}
-
-		if(file_exists($_FILES["signature"]["tmp_name"])) {
-			$imageProperties = getimagesize($_FILES['signature']['tmp_name']);
-			$data1["signature"] =file_get_contents($_FILES['signature']['tmp_name']);
-			$data1["img_type"] = $imageProperties['mime'];	
-		}
-
+		$id = $this->Users_model->add_users($data1,'users');
 		$msg = "User has been added.";
 		echo json_encode($msg);
 		//redirect(site_url("Users/"));
@@ -265,102 +201,17 @@ class Users extends MY_Controller {
 	public function edit_info()
 	{
 		$this->load->model('Users_model', '', TRUE);
-		$imagedata = $_POST["display_pic"];
-
 		$data1 = array();
-		$data1["fname"] = $this->input->post('fname');
-		$data1["lname"] = $this->input->post('lname');
-		$data1["mname"] = $this->input->post('mname');
-		$data1["middle_initial"] = $this->input->post('middle_initial');
-		$data1["suffix"] = $this->input->post('suffix');
-		$data1["position"] = $this->input->post('position');
-		$data1["division"] = $this->input->post('division');
-		$data1["unit"] = $this->input->post('unit');
-		$data1["employmentStatus"] = $this->input->post('employmentStatus');
-		$data1["bday"] = date( 'Y-m-d', strtotime($this->input->post('bday')) );
-		$data1["idnum"] = $this->input->post('idnum');
-		$data1["email"] = $this->input->post('email');
-		$data1["address"] = $this->input->post('address');
+		$data1["first_name"] = $this->input->post('first_name');
+		$data1["last_name"] = $this->input->post('last_name');
+		$data1["middle_name"] = $this->input->post('middle_name');
 		$data1["username"] = $this->input->post('username');
-		if($this->input->post('home_page')){
+		$data1["mobile_number"] = $this->input->post('mobile_number');
+		$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
+		$data1["email"] = $this->input->post('email');
+		$data1["mobile_number"] = $this->input->post('mobile_number');
 		$data1["home_page"] = $this->input->post('home_page');
-		}
-		if($this->input->post('password')!=''){
-			$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
-		}
-		$data1["provCode"] = $this->input->post('provCode');
-		$data1["citymunCode"] = $this->input->post('citymunCode');
-		$data1["brgyCode"] = $this->input->post('brgyCode');
-		$data1["province"] = $this->input->post('province');
-		$data1["citymun"] = $this->input->post('citymun');
-		$data1["brgy"] = $this->input->post('brgy');
-		$data1["official_station"] = $this->input->post('official_station');
-		$data1["bank_acc_no"] = $this->input->post('bank_acc_no');
-		
-		$access = $this->input->post('access');
-		if($access){
-			foreach($access as $key=>$acc){
-				if($key=='0'){
-				$data1["access"] = $acc;
-				}
-				else{
-				$data1["access"] .= ','.$acc;
-				}
-			}
-		}
-
-		if($this->input->post('privilege')) {
-			$privilege = $this->input->post('privilege');
-			foreach($privilege as $key=>$acc){
-				if($key=='0'){
-				$data1["privilege"] = $acc;
-				}
-				else{
-				$data1["privilege"] .= ','.$acc;
-				}
-			}
-		}
-
 		$uid = $this->input->post('uid');
-
-		//add file name
-		$imageName = 'user'.$uid.'.jpg';
-		//upload image
-		if($imagedata != 'data:,'){
-		$image_array_1 = explode(";", $imagedata);
-		$image_array_2 = explode(",", $image_array_1[1]);
-		$imagedata = base64_decode($image_array_2[1]);
-			file_put_contents("assets/images/user_photo/".$imageName, $imagedata);
-		$this->resizeImage($imageName,"assets/images/user_photo/");
-		}
-
-		$upload_dir = "assets/images/signature/";
-		$file_name = "";
-		if (!file_exists($upload_dir)) {
-    		mkdir($upload_dir, 0777, true);  //create directory if not exist
-		}
-
-		$config['upload_path']=$upload_dir;
-        $config['allowed_types']='gif|jpg|png|jpeg';
-        $config['encrypt_name'] = TRUE;
-        $config['max_size'] = 5024;
-		$this->load->library('upload',$config);
-		$file_name = "";
-		if ($this->upload->do_upload('signature')) {
-			$file_name = $this->upload->data('file_name');
-			$uploadedImage = $this->upload->data();
-			$this->resizeImage($uploadedImage['file_name'],$upload_dir);
-			$path = base_url().$upload_dir.$file_name;
-			$type = pathinfo($path, PATHINFO_EXTENSION);
-			$data1["signature"] = $this->get_img($path);
-			unlink((FCPATH).$upload_dir.$file_name);
-		}
-
-		// if(file_exists($_FILES["signature"]["tmp_name"])) {
-		// 	$imageProperties = getimagesize($_FILES['signature']['tmp_name']);
-		// 	$data1["signature"] =file_get_contents($_FILES['signature']['tmp_name']);
-		// 	$data1["img_type"] = $imageProperties['mime'];	
-		// }
 
 		$this->Users_model->edit_users($data1,$uid);
 
@@ -379,7 +230,7 @@ class Users extends MY_Controller {
         $data = array();
         foreach ($list as $val) {
         	$user_privilege = "";
-        	$privilege = explode(",",$val->privilege);
+        	$privilege = explode(",",$val->access);
         	foreach($privilege as $key=>$value){
     			foreach($at_list as $at){
         			if($value == $at->at_id){
@@ -393,9 +244,8 @@ class Users extends MY_Controller {
         	}
             $row = array();
             $row[] = $val->uid;
-            $row[] = $val->lname.", ".$val->fname." ".$val->mname;
+            $row[] = $val->first_name." ".$val->last_name;
             $row[] = $val->username;
-            $row[] = $val->div_abv . " - " . $val->unit_abv;
             $row[] = $user_privilege;
     		$actions='<center><button type="button" 
                                 class="btn bg-primary btn-xs edit_info" 
@@ -407,21 +257,21 @@ class Users extends MY_Controller {
 								<button type="button" 
                                 class="btn btn-success btn-xs reset_password" 
                                 title="Reset password" 
-                                uid="'.$val->uid.'" uname="'.$val->lname.", ".$val->fname." ".$val->mname. '">
+                                uid="'.$val->uid.'" uname="'.$val->last_name.", ".$val->first_name." ".$val->middle_name. '">
                                 <i class="fa fa-rotate-left "></i></button>
 								';
 			if($val->is_disabled == 0){
     		$actions.='	<button type="button" 
                                 class="btn btn-warning btn-xs disable_user" 
                                 title="Disable User" 
-                                uid="'.$val->uid.'" uname="'.$val->lname.", ".$val->fname." ".$val->mname. '">
+                                uid="'.$val->uid.'" uname="'.$val->last_name.", ".$val->first_name." ".$val->middle_name. '">
                                 <i class="fa fa-toggle-on "></i></button>
 								';
 			}else{
     		$actions.='	<button type="button" 
                                 class="btn btn-warning btn-xs enable_user" 
                                 title="Enable User" 
-                                uid="'.$val->uid.'" uname="'.$val->lname.", ".$val->fname." ".$val->mname. '">
+                                uid="'.$val->uid.'" uname="'.$val->last_name.", ".$val->first_name." ".$val->middle_name. '">
                                 <i class="fa fa-toggle-off "></i></button>
 								';			}
 			$actions .='</center>';

@@ -10,119 +10,71 @@ class Registration extends MY_Controller {
 	
 	public function index()
 	{
-		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('General_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
-		$this->data['links'] = false;
 		$this->data['content'] = 'registration/index';
-		$this->data['at_list'] = $this->Admin_model->at_list('access_type');
-		$this->data['link_list'] = $this->Admin_model->list('link');
-		$this->data['positions'] = $this->Admin_model->list(ERDBDTRS.'.positions');
-		$this->data['province'] = $this->Admin_model->list(ERDBDTRS.'.refprovince');
-		$this->data['official_station'] = $this->Admin_model->list(ERDBDTRS.'.official_station');
-		$where = new stdClass();
-		$where->unit_parent = 0;
-		$this->data['division'] = $this->General_model->list_dynamic(ERDBDTRS.'.divunit',$where);
-		$this->data['divunit'] = $this->Admin_model->division();
-		$this->load->view('template/public', $this->data);
+		$this->load->view('registration/index', $this->data);
 	}
 	
 	public function new(){
 		$this->load->model('Users_model', '', TRUE);
 		$this->load->model('General_model', '', TRUE);
+		$this->load->model('Users_model', '', TRUE);
+		$data1 = array();
+		$data1["first_name"] = $this->input->post('first_name');
+		$data1["last_name"] = $this->input->post('last_name');
+		$data1["middle_name"] = $this->input->post('middle_name');
+		$data1["username"] = $this->input->post('username');
+		$data1["mobile_number"] = $this->input->post('mobile_number');
+		$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
+		$data1["email"] = $this->input->post('email');
+		$data1["mobile_number"] = $this->input->post('mobile_number');
+		$data1["is_disabled"] = 2;//unverified
+		$data1["home_page"] = 1;
+		$access = $this->input->post('access');
+		if($access){
+			foreach($access as $key=>$acc){
+				if($key=='0'){
+				$data1["access"] = $acc;
+				}
+				else{
+				$data1["access"] .= ','.$acc;
+				}
+			}
+		}else{
+			$data1["access"] = 3;
+		}
 		$where = new stdClass();
-		$where->fname = $this->input->post('fname');
-		$where->lname = $this->input->post('lname');
-		$where->mname = $this->input->post('mname');
-		$user = $this->General_model->list_dynamic(ERDBDTRS.".users",$where);
+		$where->first_name = $this->input->post('first_name');
+		$where->last_name = $this->input->post('last_name');
+		$where->middle_name = $this->input->post('middle_name');
+		$user = $this->General_model->list_dynamic("users",$where);
 		$json = new stdClass();
 		if($user == false){
-			$userdata = $this->session->userdata('ses_data');
-			$data1 = array();
-			$data1["fname"] = $this->input->post('fname');
-			$data1["lname"] = $this->input->post('lname');
-			$data1["mname"] = $this->input->post('mname');
-			$data1["middle_initial"] = $this->input->post('middle_initial');
-			$data1["suffix"] = $this->input->post('suffix');
-			$data1["position"] = $this->input->post('position');
-			$data1["division"] = $this->input->post('division');
-			$data1["unit"] = $this->input->post('unit');
-			$data1["employmentStatus"] = $this->input->post('employmentStatus');
-			$data1["bday"] = date( 'Y-m-d', strtotime($this->input->post('bday')) );
-			$data1["idnum"] = $this->input->post('idnum');
-			$data1["email"] = $this->input->post('email');
-			$data1["username"] = $this->input->post('username');
-			$data1["is_included"] = $this->input->post('is_included');
-			if($this->input->post('password')!=''){
-				$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
+			$uid = $this->General_model->add_data("users",$data1);
+			if($uid){
+				$ucode = random_int(100000, 999999);
+				$code = new stdClass();
+				$code->uid = $uid;
+				$code->code = password_hash(TRIM($ucode), PASSWORD_BCRYPT);
+				$code->with_expiration = 0;
+				$code->datetime_created = date("Y-m-d H:i:s");
+
+				$code_id = $this->General_model->add_data("verification_code",$code);
+
+				$email_data = new stdClass();
+				$email_data->to = $this->input->post('email');
+				$email_data->subject = "Los Baños E-Boss Account Verification";
+				$email_data->message = "Good day,<br><br>You have succesfully registered to Los Baños E-Boss. To verify your account please enter this code <p style='color:red;'><b>$ucode</b></p> in the confirmation dialog box.";
+
+				$this->send_email($email_data);
+				$json->error = 0;
+				$json->code_id = $code_id;
+				$json->uid = $uid;
+				$json->msg = "User details has been submitted. To validate account a confirmation email has been send to your email.";
+			}else{
+				$json->msg = "Something went wrong!";
+				$json->error = 1;
 			}
-			$data1["provCode"] = $this->input->post('provCode');
-			$data1["citymunCode"] = $this->input->post('citymunCode');
-			$data1["brgyCode"] = $this->input->post('brgyCode');
-			$data1["province"] = $this->input->post('province');
-			$data1["citymun"] = $this->input->post('citymun');
-			$data1["brgy"] = $this->input->post('brgy');
-			$data1["official_station"] = $this->input->post('official_station');
-			
-			$data1["access"] = 3;//user
-			$data1["privilege"] = 3;//user
-			$data1["home_page"] = 17;//dashboard
-			$data1["is_disabled"] = 1;//dashboard
-
-			$upload_dir = "assets/images/signature/";
-			$file_name = "";
-			if (!file_exists($upload_dir)) {
-	    		mkdir($upload_dir, 0777, true);  //create directory if not exist
-			}
-			if ( $this->input->post('action_signature') ) {
-
-					$signed_img = $this->input->post('input_signature_img');
-					if ( !strpos($signed_img,"image/png") ) {
-						$signed_img = str_replace('data:image/svg+xml;base64,', '', $signed_img);
-						$signed_img = str_replace(' ', '+', $signed_img);
-						$data1["img_type"] = 'svg+xml';
-					} else {
-						$signed_img = str_replace('data:image/png;base64,', '', $signed_img);
-						$data1["img_type"] = 'image/png';
-					}
-					
-					$data = base64_decode($signed_img);
-					$data1["signature"] = $data;
-			}
-
-			if ( $this->input->post('action_initial_signature') ) {
-
-					$signed_img = $this->input->post('input_initial_signature_img');
-					if ( !strpos($signed_img,"image/png") ) {
-						$signed_img = str_replace('data:image/svg+xml;base64,', '', $signed_img);
-						$signed_img = str_replace(' ', '+', $signed_img);
-						$data1["sign_initial_img_type"] = 'svg+xml';
-					} else {
-						$signed_img = str_replace('data:image/png;base64,', '', $signed_img);
-						$data1["sign_initial_img_type"] = 'image/png';
-					}
-					
-					$data = base64_decode($signed_img);
-					$data1["sign_initial"] = $data;
-			}
-
-			$uid = $this->General_model->add_data(ERDBDTRS.".users",$data1);
-
-			if(trim($this->input->post('display_pic')) != '') {
-				$imagedata = $_POST["display_pic"];
-				//add file name
-				$imageName = 'user'.$uid.'.jpg';
-				//upload image
-				if($imagedata != 'data:,'){
-					$image_array_1 = explode(";", $imagedata);
-					$image_array_2 = explode(",", $image_array_1[1]);
-					$imagedata = base64_decode($image_array_2[1]);
-					file_put_contents("assets/images/user_photo/".$imageName, $imagedata);
-					$this->resizeImage($imageName,"assets/images/user_photo/");
-				}
-			} 
-			$json->error = 0;
-			$json->msg = "User details has been submitted for verification.";
 		}else{
 			$json->msg = "This user is already registered!";
 			$json->error = 1;

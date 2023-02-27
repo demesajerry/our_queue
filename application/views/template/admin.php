@@ -5,10 +5,11 @@ scratch. This page gets rid of all links and provides the needed markup only.
 -->
 <html lang="en">
 <head>
+  <link rel="manifest" href="<?= base_url(); ?>/manifest.json">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ICSO | Template</title>
-
+  <title>LGU-LB</title>
+  <link rel="icon" href="<?php echo base_url('assets/images/lblogo.png'); ?>">
   <!-- Google Font: Source Sans Pro -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/select2/css/select2.min.css">
@@ -23,9 +24,19 @@ scratch. This page gets rid of all links and provides the needed markup only.
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/toastr/toastr.min.css">
   <link rel="stylesheet" href="<?php echo base_url(); ?>assets/font-awesome-4.7.0/css/font-awesome.min.css">
   <!-- Theme style -->
-
   <!-- jQuery -->
   <script src="<?= base_url() ?>assets/plugins/jquery/jquery.min.js"></script>
+  <style>
+    .dataTables_length {
+        float: left !important;
+    }
+    .dataTables_filter{
+        float: right !important;
+    }
+    .d-md-inline {
+    display: inline!important;
+    }
+  </style>
 </head>
 <body class="hold-transition sidebar-mini">
 <div class="wrapper">
@@ -38,10 +49,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
         <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
       <li class="nav-item d-none d-sm-inline-block">
-        <a href="index3.html" class="nav-link">Home</a>
-      </li>
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="#" class="nav-link">Contact</a>
+        <a href="https://losbanos.gov.ph" class="nav-link">losbanos.gov.ph</a>
       </li>
     </ul>
 
@@ -149,13 +157,12 @@ scratch. This page gets rid of all links and provides the needed markup only.
       </li>
  -->      <li class="nav-item dropdown user-menu">
         <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
-          <img src="<?= base_url() ?>assets/images/user_photo/user1.jpg" class="user-image img-circle elevation-2" alt="User Image">
-          <span class="d-none d-md-inline"><?= $userdata->fullname ?></span>
+          <span class="d-none d-md-inline">Sign out</span>
         </a>
         <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
           <!-- User image -->
           <li class="user-header bg-primary">
-            <img src="<?= base_url() ?>assets/images/user_photo/user1.jpg" class="img-circle elevation-2" alt="User Image">
+            <img src="<?= base_url() ?>assets/dist/img/avatar4.png" class="img-circle elevation-2" alt="User Image">
 
             <p>
               <?= $userdata->fullname ?>
@@ -188,12 +195,12 @@ scratch. This page gets rid of all links and provides the needed markup only.
           <i class="fas fa-expand-arrows-alt"></i>
         </a>
       </li>
-      <li class="nav-item">
+<!--       <li class="nav-item">
         <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
           <i class="fas fa-th-large"></i>
         </a>
       </li>
-    </ul>
+ -->    </ul>
   </nav>
   <!-- /.navbar -->
 
@@ -201,8 +208,8 @@ scratch. This page gets rid of all links and provides the needed markup only.
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="index3.html" class="brand-link">
-      <img src="<?= base_url() ?>assets/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
-      <span class="brand-text font-weight-light">AdminLTE 3</span>
+      <img src="<?= base_url() ?>assets/images/lblogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">LGU LB</span>
     </a>
 
     <!-- Sidebar -->
@@ -210,7 +217,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
       <!-- Sidebar user panel (optional) -->
       <div class="user-panel mt-3 pb-3 mb-3 d-flex">
         <div class="image">
-          <img src="<?= base_url() ?>assets/images/user_photo/user1.jpg" class="img-circle elevation-2" alt="User Image">
+          <img src="<?= base_url() ?>assets/dist/img/avatar4.png" class="img-circle elevation-2" alt="User Image">
         </div>
         <div class="info">
           <a href="#" class="d-block"><?= $userdata->fullname ?></a>
@@ -257,10 +264,10 @@ scratch. This page gets rid of all links and provides the needed markup only.
   <footer class="main-footer">
     <!-- To the right -->
     <div class="float-right d-none d-sm-inline">
-      Anything you want
+      
     </div>
     <!-- Default to the left -->
-    <strong>Copyright &copy; 2014-2021 <a href="https://adminlte.io">AdminLTE.io</a>.</strong> All rights reserved.
+    <strong>LGU Los Baños
   </footer>
 </div>
 <!-- ./wrapper -->
@@ -295,6 +302,7 @@ var Toast = Swal.mixin({
   showConfirmButton: false,
   timer: 3000
 });
+var baseurl = "<?= base_url(); ?>";
 $('.select2').select2({ width: '100%' });
 
 var baseurl = "<?php echo base_url();?>"; 

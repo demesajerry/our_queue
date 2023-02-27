@@ -24,6 +24,25 @@
 			{
 				return false;
 			}
+		}	
+			
+		public function validate_email($email){
+			$this->db->select('uid');
+			$this->db->from('users');
+			$this->db->where('email', $email);
+			$this->db->limit(1);
+
+			$query = $this->db->get();
+						
+			if($query->num_rows() == 1)
+			{
+				$result = $query->result();
+				return $result[0]->uid;
+			}
+			else
+			{
+				return 0;
+			}
 		}		
 
 		public function get_links($at_id){

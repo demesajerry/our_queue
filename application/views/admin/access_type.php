@@ -68,7 +68,7 @@ $labels = "Access Type";
                                     status="<?php echo $value->status; ?>">
                                     <i class="fa fa-trash"></i>
                                   </button>
-                                  <button type="button" class="btn btn-info btn-sm" title="Add Accessible Links"
+                                  <button type="button" class="btn btn-info btn-sm links" title="Add Accessible Links"
                                   at_id="<?php echo $value->{$id_name}; ?>" 
                                   access_type="<?php echo $value->{$table}; ?>">
                                     <i class="fa fa-share-square fa-lg"></i>
