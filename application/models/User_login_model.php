@@ -6,10 +6,18 @@
 			parent::__construct();
 		}
 
+		public function get_user_data(){
+			$this->db->select('is_restricted,window_id');
+			$this->db->from("users");
+			$this->db->where("uid",$this->session->userdata(SESSION_DATA)->uid);
+			return $this->db->get()->row(); 
+		}
+
 		public function verify($username){
-			$this->db->select('a.*,b.link as home_page');
+			$this->db->select('a.*,b.link as home_page, w.service_id');
 			$this->db->from('users a');
 			$this->db->join('link b', 'b.link_id = a.home_page','LEFT');
+			$this->db->join('windows w', 'w.id = a.window_id','LEFT');
 			$this->db->where('username', $username);
 			$this->db->limit(1);
 
@@ -24,8 +32,50 @@
 			{
 				return false;
 			}
-		}	
-			
+		}
+
+
+		public function queue_user(){
+			$this->db->select('a.*,b.link as home_page, w.service_id');
+			$this->db->from('users a');
+			$this->db->join('link b', 'b.link_id = a.home_page','LEFT');
+			$this->db->join('windows w', 'w.id = a.window_id','LEFT');
+			$this->db->where('uid', "7");
+			$this->db->limit(1);
+
+			$query = $this->db->get();
+						
+			if($query->num_rows() == 1)
+			{
+				$result = $query->result();
+				return $result[0];
+			}
+			else
+			{
+				return false;
+			}
+		}
+
+		public function verify_via_email($email){
+			$this->db->select('a.*,b.link as home_page');
+			$this->db->from('users a');
+			$this->db->join('link b', 'b.link_id = a.home_page','LEFT');
+			$this->db->where('a.email', $email);
+			$this->db->limit(1);
+
+			$query = $this->db->get();
+						
+			if($query->num_rows() == 1)
+			{
+				$result = $query->result();
+				return $result[0];
+			}
+			else
+			{
+				return 0;
+			}
+		}		
+
 		public function validate_email($email){
 			$this->db->select('uid');
 			$this->db->from('users');
@@ -57,7 +107,30 @@
 			
 			$result = $query->result();
 			return $result;
-		}			
+		}	
+
+		public function verify_token($session_id){
+			$this->db->select('a.*,b.link as home_page, c.token, w.service_id');
+			$this->db->from('users a');
+			$this->db->join('link b', 'b.link_id = a.home_page','LEFT');
+			$this->db->join('windows w', 'w.id = a.window_id','LEFT');
+			$this->db->join('user_token c', 'c.uid = a.uid','LEFT');
+			$this->db->where('c.session_id', $session_id);
+			$this->db->where('c.expiration >= ', date('Y-m-d H:i:s'));
+			$this->db->where('c.force_expire', "0");
+			$this->db->limit(1);
+
+			$query = $this->db->get();
+						
+			if($query->num_rows() == 1)
+			{
+				$result = $query->result();
+				return $result[0];
+			}
+			else
+			{
+				return false;
+			}
+		}		
 	}
-?>
 

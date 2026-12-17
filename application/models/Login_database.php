@@ -1,6 +1,8 @@
 <?php
 
 Class Login_Database extends CI_Model {
+		protected $db2;
+
 		public function __construct()
 		{
 			parent::__construct();
@@ -32,10 +34,10 @@ Class Login_Database extends CI_Model {
 		}
 
 		public function login($data) {
-		$condition = "username =" . "'" . $data['username'] . "' AND " . "password =" . "'" . $data['password'] . "'";
 		$this->db2->select('*');
 		$this->db2->from('users');
-		$this->db2->where($condition);
+		$this->db2->where('username', $data['username']);
+		$this->db2->where('password', $data['password']);
 		$this->db2->limit(1);
 		$query = $this->db2->get();
 		
@@ -49,10 +51,9 @@ Class Login_Database extends CI_Model {
 		// Read data from database to show data in admin page
 		public function read_user_information($username) {
 		
-		$condition = "username =" . "'" . $username . "'";
 		$this->db2->select('*');
 		$this->db2->from('users');
-		$this->db2->where($condition);
+		$this->db2->where('username', $username);
 		$this->db2->limit(1);
 		$query = $this->db2->get();
 		
@@ -64,5 +65,3 @@ Class Login_Database extends CI_Model {
 		}
 		
 }
-
-?>

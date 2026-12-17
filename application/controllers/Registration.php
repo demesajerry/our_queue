@@ -16,6 +16,10 @@ class Registration extends MY_Controller {
 	}
 	
 	public function new(){
+	    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+	        show_404(); // or redirect('register/form');
+	        return;
+	    }
 		$this->load->model('Users_model', '', TRUE);
 		$this->load->model('General_model', '', TRUE);
 		$this->load->model('Users_model', '', TRUE);
@@ -49,36 +53,36 @@ class Registration extends MY_Controller {
 		$where->middle_name = $this->input->post('middle_name');
 		$user = $this->General_model->list_dynamic("users",$where);
 		$json = new stdClass();
-		if($user == false){
-			$uid = $this->General_model->add_data("users",$data1);
-			if($uid){
-				$ucode = random_int(100000, 999999);
-				$code = new stdClass();
-				$code->uid = $uid;
-				$code->code = password_hash(TRIM($ucode), PASSWORD_BCRYPT);
-				$code->with_expiration = 0;
-				$code->datetime_created = date("Y-m-d H:i:s");
+		// if($user == false){
+		// 	$uid = $this->General_model->add_data("users",$data1);
+		// 	if($uid){
+		// 		$ucode = random_int(100000, 999999);
+		// 		$code = new stdClass();
+		// 		$code->uid = $uid;
+		// 		$code->code = password_hash(TRIM($ucode), PASSWORD_BCRYPT);
+		// 		$code->with_expiration = 0;
+		// 		$code->datetime_created = date("Y-m-d H:i:s");
 
-				$code_id = $this->General_model->add_data("verification_code",$code);
+		// 		$code_id = $this->General_model->add_data("verification_code",$code);
 
-				$email_data = new stdClass();
-				$email_data->to = $this->input->post('email');
-				$email_data->subject = "Los Baños E-Boss Account Verification";
-				$email_data->message = "Good day,<br><br>You have succesfully registered to Los Baños E-Boss. To verify your account please enter this code <p style='color:red;'><b>$ucode</b></p> in the confirmation dialog box.";
+		// 		$email_data = new stdClass();
+		// 		$email_data->to = $this->input->post('email');
+		// 		$email_data->subject = "Los Baños E-Boss Account Verification";
+		// 		$email_data->message = "Good day,<br><br>You have succesfully registered to Los Baños E-Boss. To verify your account please enter this code <p style='color:red;'><b>$ucode</b></p> in the confirmation dialog box.";
 
-				$this->send_email($email_data);
-				$json->error = 0;
-				$json->code_id = $code_id;
-				$json->uid = $uid;
-				$json->msg = "User details has been submitted. To validate account a confirmation email has been send to your email.";
-			}else{
-				$json->msg = "Something went wrong!";
-				$json->error = 1;
-			}
-		}else{
-			$json->msg = "This user is already registered!";
-			$json->error = 1;
-		}
+		// 		$this->send_email($email_data);
+		// 		$json->error = 0;
+		// 		$json->code_id = $code_id;
+		// 		$json->uid = $uid;
+		// 		$json->msg = "User details has been submitted. To validate account a confirmation email has been send to your email.";
+		// 	}else{
+		// 		$json->msg = "Something went wrong!";
+		// 		$json->error = 1;
+		// 	}
+		// }else{
+		// 	$json->msg = "This user is already registered!";
+		// 	$json->error = 1;
+		// }
 		echo json_encode($json);
 	}
 }

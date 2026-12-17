@@ -67,7 +67,7 @@ $(document).keypress(function(event){
       },
       success: function(e){       
         $('#btnlogin').removeClass("disabled");
-        if(e.message != "Completed"){ 
+        if(e.status != 0){ 
           alert(e.message);
         } else{
           window.location = baseurl+e.home_page;
@@ -120,7 +120,7 @@ function generate_code(){
       dataType: "JSON",
       data:{email:$("#email").val()},
       beforeSend: function(){
-           $("#loader").show();
+           OurLoader.show('Sending verification code...');
       },
       success: function(data){
           if(data.uid==0){
@@ -134,7 +134,7 @@ function generate_code(){
           }
       },
       complete : function(){
-          $("#loader").hide();
+          OurLoader.hide();
       }              
     })
 }
@@ -175,7 +175,7 @@ $(document).ready(function(){
         dataType: "JSON",
         data:{uid:$("#uid").val(), password:$("#new_password").val(), code:$("#vcode").val(),code_id:$("#code_id").val()},
         beforeSend: function(){
-             $("#loader").show();
+             OurLoader.show('Updating password...');
         },
         success: function(data){
             if(data==0){
@@ -194,13 +194,14 @@ $(document).ready(function(){
             }
         },
         complete : function(){
-            $("#loader").hide();
+            OurLoader.hide();
         }              
       })
     }else{
       cpass();
     }
   })
+
 
 }); 
 </script>

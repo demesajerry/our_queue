@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
   <link rel="manifest" href="<?= base_url(); ?>/manifest.json">
+  <link rel="icon" type="image/x-icon" href="<?= base_url('assets/images/logo.png'); ?>">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LB E-BOSS</title>
+  <title>OUR - QUEUE</title>
 
-  <!-- Google Font: Source Sans Pro -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
   <!-- Font Awesome -->
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/fontawesome-free/css/all.min.css">
   <!-- icheck bootstrap -->
@@ -15,44 +14,28 @@
   <!-- Theme style -->
   <link rel="stylesheet" href="<?= base_url() ?>assets/dist/css/adminlte.min.css">
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/toastr/toastr.min.css">
+  <link rel="stylesheet" href="<?= base_url() ?>assets/css/our_theme.css">
+  <link rel="stylesheet" href="<?= base_url() ?>assets/css/our_loader.css">
   <style type="text/css">
-      #loader{
-        display: none;
-        position: fixed;
-        left: 0%;
-        top: 0%;
-        width: 100%;
-        height: 100%;
-        z-index: 9999;
-        background: rgba(0,0,0,0.6);
-      }
-      #loader2{
-        position: fixed;
-        left: 50%;
-        top: 50%;
-        width: 100%;
-        height: 100%;
-        z-index: 9999;
-      }
       .red{
-        border:  2px solid red;
+        border: 2px solid var(--our-maroon);
       }
       .red_text{
-        color:  red;
+        color: var(--our-maroon);
       }
       .responsive-image {
-        max-width: 100%; /* set the maximum width of the image to 100% of its parent container */
-        max-height: 100%; /* set the maximum height of the image to 100% of its parent container */
-        display: block; /* set the display property to block to prevent any padding/margin issues */
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
       }
   </style>
 </head>
 <body class="hold-transition login-page">
 <div class="login-box">
   <!-- /.login-logo -->
-  <div class="card card-outline card-primary">
+  <div class="card card-outline card-uplb-g">
     <div class="card-header text-center">
-      <img src="<?= base_url('assets/images/bagong_los_banos.jpg'); ?>" alt="Image" class="responsive-image">
+      <img src="<?= base_url('assets/images/logo.png'); ?>" alt="Image" class="responsive-image">
     </div>
     <div class="card-body">
       <p class="login-box-msg">Sign in to start your session</p>
@@ -83,13 +66,13 @@
               </label>
             </div>
             <ul>
-              <li>
+<!--               <li>
                 <a href="#" id="forgot">I forgot my password</a>
               </li>
               <li>
                 <a href="<?= base_url("Registration/") ?>" class="text-center">Click here to Register</a>
               </li>
-            </ul>
+ -->            </ul>
           </div>
           <!-- /.col -->
           <div class="col-4">
@@ -99,15 +82,16 @@
         </div>
       </form>
 
-<!--       <div class="social-auth-links text-center mt-2 mb-3">
-        <a href="#" class="btn btn-block btn-primary">
+       <div class="social-auth-links text-center mt-2 mb-3">
+<!--         <a href="#" class="btn btn-block btn-primary">
           <i class="fab fa-facebook mr-2"></i> Sign in using Facebook
         </a>
-        <a href="#" class="btn btn-block btn-danger">
-          <i class="fab fa-google-plus mr-2"></i> Sign in using Google+
-        </a>
+ -->        
+<!--         <a href="<?= filter_var($google_auth_url, FILTER_SANITIZE_URL) ?>" class="btn btn-block btn-danger" id="google_login">
+          <i class="fab fa-google mr-2"></i> Sign in using Gmail
+        </a> -->
       </div>
- -->      <!-- /.social-auth-links -->
+      <!-- /.social-auth-links -->
 
 <!--        <p class="mb-1">
         <a href="#" id="forgot">I forgot my password</a>
@@ -128,6 +112,8 @@
 <!-- AdminLTE App -->
 <script src="<?= base_url() ?>assets/dist/js/adminlte.min.js"></script>
 <script src="<?= base_url() ?>assets/plugins/toastr/toastr.min.js"></script>
+<script src="<?= base_url() ?>assets/js/our_loader.js"></script>
+<script src="<?= base_url() ?>assets/js/our_queue_ui.js"></script>
 <?php  $this->load->view('authentication/spinner'); ?>
 <?php  $this->load->view('authentication/modal'); ?>
 <?php  $this->load->view('authentication/js'); ?>

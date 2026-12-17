@@ -1,0 +1,8 @@
+.env
+_quarantine/
+application/cache/*
+!application/cache/index.html
+application/logs/*
+!application/logs/index.html
+vendor/
+DB/*.sql

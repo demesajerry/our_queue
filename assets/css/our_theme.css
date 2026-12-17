@@ -1,0 +1,232 @@
+/* ==========================================================================
+ * OUR-Queue Centralized UPLB Theme Layer
+ * Harmonized with OUR-IS Palette: Green (#00573F), Maroon (#8A1538), Gold (#FFB81C)
+ * Covers: tokens, modals, buttons, inputs/Select2, DataTables, alerts/toasts.
+ * ========================================================================== */
+
+:root {
+  --our-green: #00573F;
+  --our-green-dark: #004230;
+  --our-green-soft: #e6f2ee;
+  --our-maroon: #8A1538;
+  --our-maroon-dark: #6d102c;
+  --our-gold: #FFB81C;
+  --our-gold-dark: #e09e0c;
+  --our-dark: #3a3a3a;
+  --our-text: #1f2933;
+  --our-muted: #6c757d;
+  --our-border: #dee2e6;
+  --our-surface: #ffffff;
+  --our-surface-alt: #f8f9fa;
+  --our-radius-sm: 0.25rem;
+  --our-radius-md: 0.5rem;
+  --our-radius-lg: 0.75rem;
+  --our-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --our-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.12);
+  --our-transition: 0.2s ease;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--our-text);
+}
+
+/* --- UPLB Brand Utilities --- */
+.sidebar-uplb {
+  background-color: var(--our-green) !important;
+  color: var(--our-gold) !important;
+}
+
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-light-primary .nav-sidebar > .nav-item > .nav-link.active {
+  background-color: var(--our-gold);
+  color: #2b3035;
+  font-weight: 600;
+}
+
+.nav-link.active .fa,
+.nav-link.active .fas,
+.nav-link.active .far {
+  color: #2b3035;
+}
+
+.uplb-red { color: var(--our-maroon) !important; }
+.uplb-green { color: var(--our-green) !important; }
+.uplb-yellow { color: var(--our-gold) !important; }
+.uplb-gray { color: var(--our-dark) !important; }
+
+.uplb-bg-red { background-color: var(--our-maroon) !important; color: #ffffff !important; }
+.uplb-bg-green { background-color: var(--our-green) !important; color: #ffffff !important; }
+.uplb-bg-yellow { background-color: var(--our-gold) !important; color: #1f2933 !important; }
+.uplb-bg-gray { background-color: var(--our-dark) !important; color: #ffffff !important; }
+
+.card-uplb-g.card-outline {
+  border-top: 3px solid var(--our-green);
+}
+
+/* --- Unified Buttons --- */
+.btn {
+  border-radius: var(--our-radius-sm);
+  transition: background-color var(--our-transition), border-color var(--our-transition), color var(--our-transition), box-shadow var(--our-transition);
+}
+
+.uplb-btn-red,
+.btn-uplb-maroon {
+  color: #ffffff;
+  background-color: var(--our-maroon) !important;
+  border-color: var(--our-maroon);
+  box-shadow: none;
+}
+
+.uplb-btn-red:hover,
+.uplb-btn-red:focus,
+.btn-uplb-maroon:hover,
+.btn-uplb-maroon:focus {
+  background-color: var(--our-maroon-dark) !important;
+  border-color: var(--our-gold);
+  color: #ffffff;
+}
+
+.uplb-btn-green,
+.btn-uplb-green {
+  color: #ffffff;
+  background-color: var(--our-green) !important;
+  border-color: var(--our-green);
+}
+
+.uplb-btn-green:hover,
+.uplb-btn-green:focus,
+.btn-uplb-green:hover,
+.btn-uplb-green:focus {
+  background-color: var(--our-green-dark) !important;
+  border-color: var(--our-gold);
+  color: #ffffff;
+}
+
+.uplb-btn-yellow,
+.btn-uplb-gold {
+  color: #1f2933;
+  background-color: var(--our-gold) !important;
+  border-color: var(--our-gold);
+  font-weight: 600;
+}
+
+.uplb-btn-yellow:hover,
+.uplb-btn-yellow:focus,
+.btn-uplb-gold:hover,
+.btn-uplb-gold:focus {
+  background-color: var(--our-gold-dark) !important;
+  border-color: var(--our-gold-dark);
+  color: #1f2933;
+}
+
+/* --- Unified Inputs & Select2 --- */
+.form-control,
+.custom-select,
+.select2-container--bootstrap4 .select2-selection,
+.select2-container--default .select2-selection--single {
+  border-color: var(--our-border);
+  border-radius: var(--our-radius-sm);
+  transition: border-color var(--our-transition), box-shadow var(--our-transition);
+}
+
+.form-control:focus,
+.custom-select:focus,
+.select2-container--bootstrap4.select2-container--focus .select2-selection {
+  border-color: var(--our-green);
+  box-shadow: 0 0 0 0.2rem rgba(0, 87, 63, 0.18);
+}
+
+/* --- Unified Modals --- */
+.modal-content {
+  border: 0;
+  border-radius: var(--our-radius-md);
+  box-shadow: var(--our-shadow-md);
+  overflow: hidden;
+}
+
+.modal-header {
+  background-color: var(--our-green);
+  color: #ffffff;
+  border-bottom: 2px solid var(--our-gold);
+  align-items: center;
+}
+
+.modal-header .modal-title,
+.modal-header h4 {
+  font-weight: 600;
+  margin: 0;
+  color: #ffffff;
+}
+
+.modal-header .close {
+  color: #ffffff;
+  opacity: 0.85;
+  text-shadow: none;
+}
+
+.modal-header .close:hover {
+  opacity: 1;
+}
+
+.modal-header.bg-danger,
+.modal-header.uplb-bg-red {
+  background-color: var(--our-maroon) !important;
+}
+
+.modal-footer {
+  background-color: var(--our-surface-alt);
+  border-top: 1px solid var(--our-border);
+}
+
+/* --- Unified Tables & DataTables --- */
+.dataTables_length {
+  float: left !important;
+}
+
+.dataTables_filter {
+  float: right !important;
+}
+
+.d-md-inline {
+  display: inline !important;
+}
+
+table.dataTable thead th {
+  background-color: var(--our-green);
+  color: #ffffff;
+  border-bottom: 2px solid var(--our-gold);
+  font-weight: 600;
+}
+
+table.dataTable tbody tr:hover {
+  background-color: var(--our-green-soft);
+}
+
+.page-item.active .page-link {
+  background-color: var(--our-green);
+  border-color: var(--our-green);
+  color: #ffffff;
+}
+
+.page-link {
+  color: var(--our-green);
+}
+
+/* --- Unified Alerts & Toasts --- */
+.swal2-popup.swal2-toast {
+  border-left: 4px solid var(--our-green);
+  box-shadow: var(--our-shadow-md);
+}
+
+.toast-success {
+  background-color: var(--our-green) !important;
+}
+
+.toast-error {
+  background-color: var(--our-maroon) !important;
+}
+
+.toast-warning {
+  background-color: var(--our-gold-dark) !important;
+}

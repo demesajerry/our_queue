@@ -107,9 +107,11 @@ $(document).ready(function() {
         var home_page = data.home_page;
         var access = data.access;
         var accessarray = access.split(',');
+        var window_id = data.window_id;
         $("#username").val(username);
         $("#home_page").val(home_page).change();
         $("#access").val(accessarray).change();
+        $("#window_id").val(window_id).change();
 
         $("#uid").val(uid);
         $("#first_name").val(first_name);

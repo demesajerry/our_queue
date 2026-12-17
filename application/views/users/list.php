@@ -33,7 +33,7 @@
             <table style="width: 100%;" class="table table-striped table-bordered table-hover" id="viewresult">
                 <thead>
                     <tr >
-                        <th width="10%">Users ID</th>
+                        <th width="10%">User ID</th>
                         <th width="">Full Name</th>
                         <th width="">Username</th>
                         <th width="10%">Access</th>

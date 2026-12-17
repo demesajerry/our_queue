@@ -1,32 +1,48 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+use Google\Client;
+
 class Authentication extends MY_Controller {
 
 	public function __construct() {
 		parent::__construct();
-		$this->load->helper('cookie');		
+		$this->load->helper('cookie');	
 	}
 	
 	public function index()
 	{
-		$this->login_page();
+		if($this->input->ip_address() == "10.0.29.251"){
+			$this->load->model('User_login_model', '', TRUE);
+			$this->load->model('General_model', '', TRUE);
+			$user_information = $this->User_login_model->queue_user();
+			$this->create_session($user_information);
+			$this->login_page();
+		}else{
+			$this->login_page();
+		}
 	}
 	
 	public function login_page()
 	{
-		if(!isset($this->session->userdata['ses_data']))
+		if(!isset($this->session->userdata[SESSION_DATA]))
 		{
-			if ($this->input->cookie('remember_me')) {
+			if ($this->input->cookie('our_queue_token')) {
 				$this->login_with_token();
 			}	
-			$this->data['page_title'] = 'Login';
-			$this->data['content'] = 'authentication/login';
+	        $client = new Google_Client();
+	        $client->setClientId((string) env('GOOGLE_CLIENT_ID', ''));
+	        $client->setClientSecret((string) env('GOOGLE_CLIENT_SECRET', ''));
+	        $client->setRedirectUri((string) env('GOOGLE_REDIRECT_URI', base_url('Google_auth')));
+		  	$client->addScope("email");
+		    $client->addScope("profile");
+    		$this->data['page_title'] = 'Login';
 			$this->data['validation_message'] = '';
+			$this->data['google_auth_url'] = $client->createAuthUrl();
 			$this->load->view('authentication/login', $this->data); 
 
 		} else {
-			$home_page = $this->session->userdata('ses_data')->home_page;
+			$home_page = $this->session->userdata(SESSION_DATA)->home_page;
 			redirect(site_url($home_page));
 		}
 	}
@@ -43,7 +59,7 @@ class Authentication extends MY_Controller {
 			$ucode = random_int(100000, 999999);
 			$code = new stdClass();
 			$code->uid = $data;
-			$code->code = password_hash(TRIM($ucode), PASSWORD_BCRYPT);
+			$code->code = password_hash(trim((string) $ucode), PASSWORD_BCRYPT);
 			$code->with_expiration = 1;
 			$code->datetime_created = date("Y-m-d H:i:s");
 
@@ -51,13 +67,13 @@ class Authentication extends MY_Controller {
 
 			$email_data = new stdClass();
 			$email_data->to = $this->input->post('email');
-			$email_data->subject = "Los Baños E-Boss Forgot Password";
-			$email_data->message = "Good day,<br><br>You have succesfully requested to update / change your account password with this email. Please enter the code below to change your password. This code is valid only for 5 minutes.<br><br><h4 style='color:red;'>$ucode</h4>";
+			$email_data->subject = "";
+			$email_data->message = "";
 			$this->send_email($email_data);
 			$json->code_id = $code_id;
 		}
 		$json->uid = $data;
-		$json->start_time = $code->datetime_created;
+		$json->start_time = isset($code) ? $code->datetime_created : '';
 		echo json_encode($json);
 	}
 	
@@ -80,7 +96,7 @@ class Authentication extends MY_Controller {
 				$interval_sec = round($diff);
 				if($interval_sec <= 300){
 					$data = new stdClass();
-					$data->password = password_hash(TRIM($password), PASSWORD_BCRYPT);
+					$data->password = password_hash(trim((string) $password), PASSWORD_BCRYPT);
 					$where_uid = new stdClass();
 					$where_uid->uid = $uid;
 					$this->General_model->update_where($data,$where_uid,"users");
@@ -101,12 +117,14 @@ class Authentication extends MY_Controller {
 
 	public function login()
 	{
+	 	$this->load->library('form_validation');
 		$this->load->model('General_model', '', TRUE);
 		$message = "Not Validation";
-		
-		if((trim($this->input->post('username')) != "" && trim($this->input->post('password')) != ""))
+		$this->form_validation->set_rules('username', 'Username', 'trim|required|min_length[4]|max_length[50]');
+	    $this->form_validation->set_rules('password', 'Password', 'trim|required|min_length[4]');	
+		$data = new stdClass();
+		if ($this->form_validation->run() !== FALSE) 
 		{
-			$data = new stdClass();
 			$username = $this->input->post('username');
 			$password = $this->input->post('password');	
 			// $captcha = $this->input->post('captcha');	
@@ -115,47 +133,32 @@ class Authentication extends MY_Controller {
 			$this->load->model('User_login_model', '', TRUE);
 			// if($captcha==$this->session->userdata('captcha')){
 				$user_information = $this->User_login_model->verify($username);
+				// var_dump($user_information);
+				// exit();
 				
 				if($user_information != false) 
 				{
 					if($user_information->is_disabled == 0){
 						if(password_verify($password, $user_information->password)){
-							$sessiondata = new stdClass();
-							$sessiondata->uid = $user_information->uid;
-							$sessiondata->username = $user_information->username;
-							$sessiondata->fullname = strtoupper($user_information->first_name." ".$user_information->last_name);
-							$sessiondata->first_name = $user_information->first_name;
-							$sessiondata->middle_name = $user_information->middle_name;
-							$sessiondata->last_name = $user_information->last_name;
-							$sessiondata->access = explode(",", $user_information->access);
-							$sessiondata->home_page = $user_information->home_page;
-							$links = $this->User_login_model->get_links($sessiondata->access);
-							//$array[]->link to $Link[] (multidimension to single)
-							$sessiondata->links_label = array_column($links, 'label');
-							$sessiondata->links = array_column($links, 'link');
-							$this->session->set_userdata('ses_data', $sessiondata);
-							if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-							    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-							} else {
-							    $ip = $_SERVER['REMOTE_ADDR'];
-							}
-							$this->session->sess_regenerate();
+							$this->create_session($user_information);
 							$session_id = session_id();
 						     // If the "remember me" checkbox is checked, set a cookie
-				            if ($this->input->post('remember_me')) {
-				                $cookie_expiration = time() + (30 * 24 * 60 * 60); // Set the cookie expiration to 30 days
-				                $token = bin2hex(random_bytes(32));
+					        if ($this->input->post('remember_me')) {
+					            $cookie_expiration = time() + (30 * 24 * 60 * 60); // Set the cookie expiration to 30 days
+					            $token = bin2hex(random_bytes(32));
 					            $data = new stdClass();
 					            $data->uid = $user_information->uid;
 					            $data->session_id = $session_id;
 					            $data->token =  password_hash($token, PASSWORD_BCRYPT);
 					            $data->expiration = date('Y-m-d H:i:s', $cookie_expiration);
 					            $token_id = $this->General_model->add_data("user_token",$data);	
-				                setcookie('remember_me', base64_encode($session_id . ':' . $token), $cookie_expiration, '/', $_SERVER['HTTP_HOST'], true, true);
-				        	}
+								setcookie('our_queue_token', base64_encode($session_id . ':' . $token), $cookie_expiration, '/', '', false, true);  
+					    	}
+							$data->status = 0;					
 							$data->message = "Completed";
-							$data->home_page = $sessiondata->home_page;
+							$data->home_page = $user_information->home_page;
 						}else{
+							$data->status = 1;					
 							$data->message = "Incorrect Password.";
 						}
 					}else{
@@ -164,6 +167,7 @@ class Authentication extends MY_Controller {
 				}
 				else
 				{
+					$data->status = 2;					
 					$data->message = "Username not found.";
 				}	
 			// }else{
@@ -173,45 +177,88 @@ class Authentication extends MY_Controller {
 		else 
 		{
 			$data->message = "Please enter correct values";					
+			$data->status = 3;					
+			//$data->error = validation_errors();					
 		}	
 
 		output_to_json($this, $data);	
 	}	
 
+	private function create_session($user_information){
+		$sessiondata = new stdClass();
+		$sessiondata->log_type = '1';
+		$sessiondata->uid = $user_information->uid;
+		$sessiondata->username = $user_information->username;
+		$sessiondata->fullname = strtoupper((string) $user_information->first_name." ".(string) $user_information->last_name);
+		$sessiondata->first_name = $user_information->first_name;
+		$sessiondata->middle_name = $user_information->middle_name;
+		$sessiondata->last_name = $user_information->last_name;
+		$sessiondata->access = explode(",", (string) ($user_information->access ?? ''));
+		$sessiondata->home_page = $user_information->home_page;
+		$sessiondata->window_id = $user_information->window_id;
+		$sessiondata->service_id = $user_information->service_id;
+		$links = $this->User_login_model->get_links($sessiondata->access);
+		//$array[]->link to $Link[] (multidimension to single)
+		$sessiondata->links_label = array_column($links, 'label');
+		$sessiondata->links = array_column($links, 'link');
+		
+        if ($sessiondata->uid == '7') {
+            $this->config->set_item('sess_expiration', 0); // Set to never expire
+			// Initialize session with new settings
+			$this->session->sess_expiration = $this->config->item('sess_expiration');
+        }	
+
+        $this->session->set_userdata(SESSION_DATA, $sessiondata);
+		//set session for total number of client to 0 upon login
+		$this->session->set_userdata('total_client',0);
+		
+	   // Check for the IP address in the $_SERVER superglobal
+	    if (isset($_SERVER['HTTP_X_FORWARDED_FOR']) && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+	        // Use the forwarded IP address if it's available
+	        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+	    } else {
+	        // Otherwise, use the remote address
+	        $ip = $_SERVER['REMOTE_ADDR'];
+	    }
+		$log_details = new stdClass();
+		$log_details->uid = (int) $user_information->uid;
+		$log_details->service_id = $user_information->service_id;
+		$log_details->date = date('Y-m-d');
+		$log_details->time = date('H:i:s');
+		$log_details->ip = substr((string) ($ip ?? ''), 0, 20);
+		$log_details->log_type = "1";
+		$sessiondata->log_id = $this->General_model->add_data('log_details',$log_details);
+
+		$this->session->set_userdata(SESSION_DATA, $sessiondata);
+		//set session for total number of client to 0 upon login
+		$this->session->set_userdata('total_client',0);
+		$this->session->sess_regenerate();
+	}
+
 	public function login_with_token()
 	{
 		$this->load->model('General_model', '', TRUE);
-		$cookie = base64_decode($this->input->cookie('remember_me'));
-        list($session_id, $token) = explode(':', $cookie);
+		$raw_cookie = $this->input->cookie('our_queue_token');
+		$cookie = $raw_cookie ? base64_decode($raw_cookie) : '';
+		if (strpos((string) $cookie, ':') === FALSE) {
+			redirect(site_url("Authentication/login_page"));
+			return;
+		}
+        list($session_id, $token) = explode(':', $cookie, 2);
 		$this->load->model('User_login_model', '', TRUE);
 		// if($captcha==$this->session->userdata('captcha')){
 		$user_information = $this->User_login_model->verify_token($session_id);
 		if($user_information != false) 
 		{
-
 			if(password_verify($token, $user_information->token)){
-				$sessiondata = new stdClass();
-				$sessiondata->uid = $user_information->uid;
-				$sessiondata->username = $user_information->username;
-				$sessiondata->fullname = strtoupper($user_information->first_name." ".$user_information->last_name);
-				$sessiondata->first_name = $user_information->first_name;
-				$sessiondata->middle_name = $user_information->middle_name;
-				$sessiondata->last_name = $user_information->last_name;
-				$sessiondata->access = explode(",", $user_information->access);
-				$sessiondata->home_page = $user_information->home_page;
-				$links = $this->User_login_model->get_links($sessiondata->access);
-				//$array[]->link to $Link[] (multidimension to single)
-				$sessiondata->links_label = array_column($links, 'label');
-				$sessiondata->links = array_column($links, 'link');
-				$this->session->set_userdata('ses_data', $sessiondata);
-				$this->session->sess_regenerate();
+				$this->create_session($user_information);
 				$new_session_id = session_id();
 				$data = new stdClass();
 				$data->session_id = $new_session_id;
 				$where = new stdClass();
 				$where->session_id = $session_id;
 				$this->General_model->update_where($data,$where,"user_token");
-                setcookie('remember_me', base64_encode($new_session_id . ':' . $token), $cookie_expiration, '/', $_SERVER['HTTP_HOST'], true, true);
+                // setcookie('our_queue_token', base64_encode($new_session_id . ':' . $token), $cookie_expiration, '/', $_SERVER['HTTP_HOST'], true, true);
 				redirect(base_url($user_information->home_page));
 			}
 		}
@@ -220,21 +267,51 @@ class Authentication extends MY_Controller {
 	public function logout()
 	{
 		$this->load->model('General_model', '', TRUE);
-		$cookie = base64_decode($this->input->cookie('remember_me'));
-  		list($session_id, $token) = explode(':', $cookie);
-
-		$update_data = new stdClass();
-		$update_data->force_expire = 1;
-		$where = new stdClass();
-		$where->session_id = $session_id;
-		$this->General_model->update_where($update_data,$where,"user_token");
+		$raw_cookie = $this->input->cookie('our_queue_token');
+		$cookie = $raw_cookie ? base64_decode($raw_cookie) : '';
+		if (strpos((string) $cookie, ':') !== FALSE) {
+			list($session_id, $token) = explode(':', $cookie, 2);
+			$update_data = new stdClass();
+			$update_data->force_expire = 1;
+			$where = new stdClass();
+			$where->session_id = $session_id;
+			$this->General_model->update_where($update_data,$where,"user_token");
+		}
+		$session_user = $this->session->userdata(SESSION_DATA);
+		if ($session_user && isset($session_user->log_id)) {
+			$this->General_model->update_where(["logout_date"=>date("Y-m-d"),"logout_time"=>date("H:i:s"),"is_logout"=>1],["id"=>$session_user->log_id],"log_details");
+		}
 
 		$sess_array = array(
 		'username' => ''
 		);
-		setcookie('remember_me', '', date("Y-m-d H:i:s"), '/', $_SERVER['HTTP_HOST'], true, true);
-		$this->session->unset_userdata('ses_data', $sess_array);
+		//if logged using gmail
+		if($session_user && isset($session_user->log_type) && $session_user->log_type == '2'){
+			$this->session->unset_userdata('token');
+	        $client = new Google_Client();
+	        $client->setClientId((string) env('GOOGLE_CLIENT_ID', ''));
+	        $client->setClientSecret((string) env('GOOGLE_CLIENT_SECRET', ''));
+	        $client->setRedirectUri((string) env('GOOGLE_REDIRECT_URI', base_url('Google_auth')));
+	        $client->addScope("email");
+	        $client->addScope("profile");
+			$client->revokeToken();
+		}
+		setcookie('our_queue_token', '', time() - 3600, '/', $_SERVER['HTTP_HOST'] ?? '', !empty($_SERVER['HTTPS']), true);
+		$this->session->unset_userdata(SESSION_DATA, $sess_array);
 		$data['message_display'] = '<strong>Info:</strong> Successfully Logout';
 		redirect('Authentication');
+	}
+
+	public function restricted(){
+		$this->load->model('User_login_model', '', TRUE);
+		//check if still restricted
+		if($this->User_login_model->get_user_restriction()){
+			//if still restricted go to restricted page
+			$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
+			$this->load->view('authentication/restricted', $this->data); 
+		}else{
+			//if not restricted, go to dashboard
+			redirect('Dashboard/');
+		}
 	}	
 }

@@ -23,9 +23,16 @@ date_default_timezone_set('Asia/Hong_Kong');
 | a PHP script and you can easily do that on your own.
 |
 */
-$root=(isset($_SERVER['HTTPS']) ? "https://" : "http://").$_SERVER['HTTP_HOST'];
-$root.= str_replace(basename($_SERVER['SCRIPT_NAME']), '', $_SERVER['SCRIPT_NAME']);
-$config['base_url'] = $root;
+$env_base_url = env('APP_BASE_URL');
+if (!empty($env_base_url)) {
+	$config['base_url'] = rtrim($env_base_url, '/') . '/';
+} else {
+	$host = isset($_SERVER['HTTP_HOST']) ? preg_replace('/[^a-zA-Z0-9.\-:]/', '', $_SERVER['HTTP_HOST']) : 'localhost';
+	$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+	$root = ($is_https ? "https://" : "http://") . $host;
+	$root .= str_replace(basename($_SERVER['SCRIPT_NAME']), '', $_SERVER['SCRIPT_NAME']);
+	$config['base_url'] = $root;
+}
 
 $config['assets'] = $config['base_url'] . "assets";
 /*
@@ -327,7 +334,7 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/user_guide/libraries/encryption.html
 |
 */
-$config['encryption_key'] = '';
+$config['encryption_key'] = (string) env('APP_ENCRYPTION_KEY', '');
 
 /*
 |--------------------------------------------------------------------------
@@ -382,8 +389,8 @@ $config['encryption_key'] = '';
 */
 $config['sess_driver'] = 'files';
 $config['sess_cookie_name'] = 'ci_session';
-$config['sess_expiration'] = 7200;
-$config['sess_save_path'] = NULL;
+$config['sess_expiration'] = 36000;
+$config['sess_save_path'] = APPPATH . 'cache/sessions';
 $config['sess_match_ip'] = FALSE;
 $config['sess_time_to_update'] = 300;
 $config['sess_regenerate_destroy'] = FALSE;
@@ -407,7 +414,14 @@ $config['cookie_prefix']	= '';
 $config['cookie_domain']	= '';
 $config['cookie_path']		= '/';
 $config['cookie_secure']	= FALSE;
-$config['cookie_httponly'] 	= FALSE;
+$config['cookie_httponly'] 	= TRUE;
+$config['cookie_samesite'] 	= 'Lax';
+
+if ( ! headers_sent()) {
+	@ini_set('session.use_strict_mode', '1');
+	@ini_set('session.cookie_httponly', '1');
+	@ini_set('session.cookie_samesite', 'Lax');
+}
 
 /*
 |--------------------------------------------------------------------------

@@ -13,7 +13,7 @@ class Advance_search extends MY_Controller {
 	{
 		$this->isAllowed();	
 		$this->load->model('Admin_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['links'] = $this->linkGenerator();
 		$this->data['content'] = 'Advance_search/index';
 		$this->data['division'] = $this->Admin_model->division();

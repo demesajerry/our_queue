@@ -1,17 +1,16 @@
 <script>
+var baseurl = "<?= base_url(); ?>";
+var linechart_datasets = [];
 function push_notif(){
   $.ajax({
   type: "POST",
   dataType: "JSON",
-  url: base_url+'Dashboard/push_notif',
+  url: baseurl+'Dashboard/push_notif',
   success: function(data){
-  	$("#incoming").html(data.incoming);
-  	$("#received").html(data.received);
-  	$("#forwarded").html(data.forwarded);
-  	$("#for_archived").html(data.for_archived);
-  	$("#exigent").html(data.exigent);
-  	$("#ada").html(data.ada);
-  	}
+    $.each(data, function(key, val) {
+      $("#box"+val.service_id).html(val.num);
+    })
+  }
   });
 }
 
@@ -21,239 +20,179 @@ setInterval(function(){
 push_notif();
 
 $(document).ready(function() {  
-    var table = $('#document_list_table').DataTable({ 
-      "order": false, //Initial no order.
-      responsive: true,
-      "aLengthMenu": [[5, 10, 20, 50], [5, 10, 20, 50]],
-      "iDisplayLength": 5,
-      dom: 'Blfrtip',
+  function update_line_chart(val, num) {
+    line_chart.data.labels.push(val.date);
+    $.each(val.services, function (key, service) {
+        line_chart.data.datasets[key].data.push(service.data);
+        line_chart.data.datasets[key].label = service.label;
+        line_chart.data.datasets[key].borderColor  = service.hex_color; // Assign color
+        line_chart.data.datasets[key].backgroundColor  = service.hex_color; // Assign color
     });
+    var total_services = val.services.length;
+    line_chart.data.datasets[total_services].data.push(val.total_today);
+    line_chart.data.datasets[total_services].label = "Total";
+    line_chart.data.datasets[total_services].borderColor  = "#000000"; // Assign color
+    line_chart.data.datasets[total_services].backgroundColor  = "#000000"; // Assign color
+  }
 
-    var recent_docs_table = $('#recent_docs_table').DataTable({ 
-      "order": [1,'DESC'], //Initial no order.
+  const daily_graph = document.getElementById('daily_graph');
+  let initialdata_line = {
+    labels: [],
+    datasets: [{
+      label: '',
+      data: [],
+      fill: false,
+      borderColor: '',
+      tension: 0.1
+    }, {
+      label: '',
+      data: [],
+      fill: false,
+      borderColor: '',
+      tension: 0.1
+    }, {
+      label: '',
+      data: [],
+      fill: false,
+      borderColor: '',
+      tension: 0.1
+    }, {
+      label: '',
+      data: [],
+      fill: false,
+      borderColor: '',
+      tension: 0.1
+    }, {
+      label: '',
+      data: [],
+      fill: false,
+      borderColor: '',
+      tension: 0.1
+    }
+    ]
+  };
+
+  // Create a new chart instance
+  let line_chart = new Chart(daily_graph, {
+    type: 'line',
+    data: initialdata_line,
+    options: {
       responsive: true,
-      "aLengthMenu": [[5, 10, 20, 50], [5, 10, 20, 50]],
-      "iDisplayLength": 10,
-      dom: 'Blfrtip',
-    });
-
-    $("#incoming_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/incoming_list',
-        success: function(data){
-          $('#first_row').html("Date Forwarded");
-          $('#document_list-title').html("Incoming Documents");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-danger');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
+      scales: {
+        x: {
+          display: true
+        },
+        y: {
+          display: true
         }
+      }
+    }
+  });
+ 
+   const client_per_services = document.getElementById('client_per_services');
+   const data_pie = {
+     datasets: [{
+       hoverOffset: 4
+     }]
+   };
+   const config_pie = {
+     type: 'pie',
+     data: data_pie,
+    responsice: true,
+    maintainAspectRatio: false,
+   };
+  const pie_chart = new Chart(client_per_services, config_pie);
+
+   const client_per_window = document.getElementById('client_per_window');
+   const data_donut = {
+     datasets: [{
+       hoverOffset: 4
+     }]
+   };
+   const config_donut = {
+     type: 'doughnut',
+     data: data_donut,
+    responsice: true,
+    maintainAspectRatio: false,
+   };
+  const donut_chart = new Chart(client_per_window, config_donut);
+
+  var calendarEl = document.getElementById('calendar');
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+    headerToolbar: {
+      left: 'prevYear,prev,next,nextYear today',
+      center: 'title',
+      right: ''
+    },
+    refetchResourcesOnNavigate: true,
+    height:650,
+    initialDate: new Date(),
+    navLinks: false, // can click day/week names to navigate views
+    editable: false,
+    selectable: false,
+    dayMaxEvents: false, // allow "more" link when too many events
+  });
+  calendar.render();
+
+  $.ajax({
+    url: baseurl+'Dashboard/get_chart_data',
+    method: 'POST',
+    dataType: "JSON",
+    success: function(data) {
+      const pie_labels = [], pie_data = [], pie_colors = [];
+      $.each(data.service,function(key,val){
+        pie_labels.push(val.label);
+        pie_data.push(val.data);
+        pie_colors.push(val.hex_color);
+      })
+     // Update the chart with the fetched data
+     pie_chart.data.labels = pie_labels;
+     pie_chart.data.datasets[0].backgroundColor = pie_colors;
+     pie_chart.data.datasets[0].data = pie_data;
+     pie_chart.update();
+
+      const donut_labels = [], donut_data = [], donut_colors = [];
+      $.each(data.window,function(key,val){
+        donut_labels.push(val.label);
+        donut_data.push(val.data);
+        donut_colors.push(val.hex_color);
+      })
+      // Update the chart with the fetched data
+      donut_chart.data.labels = donut_labels;
+      donut_chart.data.datasets[0].backgroundColor = donut_colors;
+      donut_chart.data.datasets[0].data = donut_data;
+      donut_chart.update();
+
+      var line_data=[];
+      var data1 =[];
+      $.each(data.daily_client_count,function(key,val){
+          update_line_chart(val,key);
       });
-    })
+      line_chart.update();
 
-    $("#receive_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/received_list',
-        success: function(data){
-          $('#first_row').html("Date Received");
-          $('#document_list-title').html("Received Documents");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-info');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.received_time, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })
-
-
-    $("#forwarded_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/forwarded_list',
-        success: function(data){
-          $('#first_row').html("Date Forwarded");
-          $('#document_list-title').html("Forwarded Documents");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-success');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })
-
-    $("#for_archive_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/for_archive_list',
-        success: function(data){
-          $('#first_row').html("Date Received");
-          $('#document_list-title').html("For Archive Documents");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-warning');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })
-
-    $("#exigent_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/exigent_list',
-        success: function(data){
-          $('#first_row').html("Date Forwarded");
-          $('#document_list-title').html("Exigent Documents");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-danger');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })    
-
-    $("#ada_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/ada_list',
-        success: function(data){
-          $('#first_row').html("Date Forwarded");
-          $('#document_list-title').html("LDDAP-ADA Documents");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-primary');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })
-
-    $("#uvoucher_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/uvoucher_list',
-        success: function(data){
-          $('#first_row').html("Date Forwarded");
-          $('#document_list-title').html("Unfinished Vouchers");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-danger');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })
-
-    $("#incoming_tev_list").click(function(){
-      table.clear().draw();
-      $.ajax({
-        type: "POST",
-        dataType: "JSON",
-        url: base_url+'Dashboard/incoming_tev_list',
-        success: function(data){
-          $('#first_row').html("Date Forwarded");
-          $('#document_list-title').html("Incoming TEV");
-          $('#details_box').removeAttr('class');
-          $("#details_box").attr('class', 'box box-primary');
-          let tbody = "", current_loc;
-          $.each(data, function(key, val) {
-            current_loc = val.receiver == ""?val.from_unit:val.to_unit;
-            var type = val.sub_type != null?val.doc_t+" ( "+val.sub_type+" )":val.doc_t;
-            table.row.add([ val.date_forwarded, 
-                            val.dtsno, 
-                            type, 
-                            val.doc_details, 
-                            current_loc, 
-                          ]).draw( false );
-          });
-        }
-      });
-    })
-
-  table.on('click', 'tbody tr', function() {
-    window.location.href = `<?php echo base_url(); ?>Document/${table.row(this).data()[1]}`;
+        // var datasets = [
+        // {
+        //   label: "total",
+        //   data: [2,3,2], // Slice to remove the label
+        //   borderColor:"#fgdf", // Use a color from CHART_COLORS array
+        //   backgroundColor: "#000", // Adjust transparency if needed
+        // },
+        // {
+        //   label: "total 2",
+        //   data: [3,2,1], // Slice to remove the label
+        //   borderColor:"#aaa", // Use a color from CHART_COLORS array
+        //   backgroundColor: "#000", // Adjust transparency if needed
+        // },
+        // ];
+        //  datasets.forEach(function(dataset) {
+        //       line_chart.data.datasets.push(dataset);
+        //   });
+      line_chart.update();
+   },
+    error: function(xhr, status, error) {
+     console.error('Error fetching data:', error);
+    }
   });
 
-  recent_docs_table.on('click', 'tbody tr', function() {
-    window.location.href = `<?php echo base_url(); ?>Document/${recent_docs_table.row(this).data()[0]}`;
-  });
-  $("#document_list_table tr").css('cursor', 'pointer');
-  $("#recent_docs_table tr").css('cursor', 'pointer');
 })
 </script>

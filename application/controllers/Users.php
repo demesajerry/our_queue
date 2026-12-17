@@ -13,11 +13,12 @@ class Users extends MY_Controller {
 		$this->isAllowed();	
 		$this->load->model('Users_model', '', TRUE);
 		$this->load->model('Admin_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['links'] = $this->linkGenerator();
 		$this->data['content'] = 'users/list';
 		$this->data['at_list'] = $this->Admin_model->at_list('access_type');
 		$this->data['link_list'] = $this->Admin_model->list('link');
+		$this->data['windows_list'] = $this->Admin_model->list('windows');
 		$this->load->view('template/admin', $this->data);
 	}
 
@@ -25,7 +26,7 @@ class Users extends MY_Controller {
 	{
 		$this->load->model('Users_model', '', TRUE);
 		$this->load->model('Admin_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['links'] = $this->linkGenerator();
 		$this->data['content'] = 'users/profile';
 		$this->data['at_list'] = $this->Admin_model->at_list('access_type');
@@ -44,7 +45,7 @@ class Users extends MY_Controller {
 	{
 		$this->load->model('Users_model', '', TRUE);
 		
-		$userdata = $this->session->userdata('ses_data');
+		$userdata = $this->session->userdata(SESSION_DATA);
 		$data1 = array();
 		$data1["fname"] = $this->input->post('fname');
 		$data1["lname"] = $this->input->post('lname');
@@ -101,7 +102,7 @@ class Users extends MY_Controller {
 		}
 	
 		$uid = $userdata->uid;
-		if(trim($this->input->post('display_pic')) != '') {
+		if(trim((string) ($this->input->post('display_pic') ?? '')) != '') {
 			$imagedata = $_POST["display_pic"];
 			//add file name
 			$imageName = 'user'.$uid.'.jpg';
@@ -169,16 +170,16 @@ class Users extends MY_Controller {
 	{
 		$this->load->model('Users_model', '', TRUE);
 		$data1 = array();
-		$data1["first_name"] = $this->input->post('first_name');
-		$data1["last_name"] = $this->input->post('last_name');
-		$data1["middle_name"] = $this->input->post('middle_name');
-		$data1["username"] = $this->input->post('username');
-		$data1["mobile_number"] = $this->input->post('mobile_number');
-		$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
-		$data1["email"] = $this->input->post('email');
-		$data1["mobile_number"] = $this->input->post('mobile_number');
+		$data1["first_name"] = (string) ($this->input->post('first_name') ?? '');
+		$data1["last_name"] = (string) ($this->input->post('last_name') ?? '');
+		$data1["middle_name"] = (string) ($this->input->post('middle_name') ?? '');
+		$data1["username"] = (string) ($this->input->post('username') ?? '');
+		$data1["mobile_number"] = (string) ($this->input->post('mobile_number') ?? '');
+		$data1["password"] = password_hash('our1234', PASSWORD_BCRYPT);
+		$data1["email"] = (string) ($this->input->post('email') ?? '');
 		$data1["is_disabled"] = 0;
-		$data1["home_page"] = $this->input->post('home_page');
+		$data1["home_page"] = (int) ($this->input->post('home_page') ?? 0);
+		$data1["window_id"] = (int) ($this->input->post('window_id') ?? 0);
 		$access = $this->input->post('access');
 		if($access){
 			foreach($access as $key=>$acc){
@@ -190,7 +191,7 @@ class Users extends MY_Controller {
 				}
 			}
 		}else{
-			$data1["access"] = 0;
+			$data1["access"] = '0';
 		}
 		$id = $this->Users_model->add_users($data1,'users');
 		$msg = "User has been added.";
@@ -202,25 +203,33 @@ class Users extends MY_Controller {
 	{
 		$this->load->model('Users_model', '', TRUE);
 		$data1 = array();
-		$data1["first_name"] = $this->input->post('first_name');
-		$data1["last_name"] = $this->input->post('last_name');
-		$data1["middle_name"] = $this->input->post('middle_name');
-		$data1["username"] = $this->input->post('username');
-		$data1["mobile_number"] = $this->input->post('mobile_number');
-		$data1["password"] = password_hash($this->input->post('password'), PASSWORD_BCRYPT);
-		$data1["email"] = $this->input->post('email');
-		$data1["mobile_number"] = $this->input->post('mobile_number');
-		$data1["home_page"] = $this->input->post('home_page');
+		$data1["first_name"] = (string) ($this->input->post('first_name') ?? '');
+		$data1["last_name"] = (string) ($this->input->post('last_name') ?? '');
+		$data1["middle_name"] = (string) ($this->input->post('middle_name') ?? '');
+		$data1["username"] = (string) ($this->input->post('username') ?? '');
+		$data1["mobile_number"] = (string) ($this->input->post('mobile_number') ?? '');
+		$data1["email"] = (string) ($this->input->post('email') ?? '');
+		$data1["home_page"] = (int) ($this->input->post('home_page') ?? 0);
+		$data1["window_id"] = (int) ($this->input->post('window_id') ?? 0);
 		$uid = $this->input->post('uid');
-
+		$access = $this->input->post('access');
+		if($access){
+			foreach($access as $key=>$acc){
+				if($key=='0'){
+				$data1["access"] = $acc;
+				}
+				else{
+				$data1["access"] .= ','.$acc;
+				}
+			}
+		}else{
+			$data1["access"] = '0';
+		}
 		$this->Users_model->edit_users($data1,$uid);
 
 		$msg = "User details has been updated.";
 		echo json_encode($msg);
-	}
-
-
-	
+	}	
 
 	public function get_users_json() {
     	$this->load->model('Users_model');
@@ -247,34 +256,36 @@ class Users extends MY_Controller {
             $row[] = $val->first_name." ".$val->last_name;
             $row[] = $val->username;
             $row[] = $user_privilege;
-    		$actions='<center><button type="button" 
-                                class="btn bg-primary btn-xs edit_info" 
+    		$actions='<center>
+						<div class="btn btn-group">
+    						<button type="button" 
+                                class="btn bg-primary btn-sm edit_info" 
                                 title="Edit User Information" 
                                 uid="'.$val->uid.'">
                                 <i class="fa fa-edit"></i>
                                 </button>
 
 								<button type="button" 
-                                class="btn btn-success btn-xs reset_password" 
+                                class="btn btn-success btn-sm reset_password" 
                                 title="Reset password" 
                                 uid="'.$val->uid.'" uname="'.$val->last_name.", ".$val->first_name." ".$val->middle_name. '">
                                 <i class="fa fa-rotate-left "></i></button>
 								';
 			if($val->is_disabled == 0){
     		$actions.='	<button type="button" 
-                                class="btn btn-warning btn-xs disable_user" 
+                                class="btn btn-warning btn-sm disable_user" 
                                 title="Disable User" 
                                 uid="'.$val->uid.'" uname="'.$val->last_name.", ".$val->first_name." ".$val->middle_name. '">
                                 <i class="fa fa-toggle-on "></i></button>
 								';
 			}else{
     		$actions.='	<button type="button" 
-                                class="btn btn-warning btn-xs enable_user" 
+                                class="btn btn-warning btn-sm enable_user" 
                                 title="Enable User" 
                                 uid="'.$val->uid.'" uname="'.$val->last_name.", ".$val->first_name." ".$val->middle_name. '">
                                 <i class="fa fa-toggle-off "></i></button>
 								';			}
-			$actions .='</center>';
+			$actions .='</div></center>';
 			$row[] = $actions;
 			$row[] = $val->is_disabled;
             $data[] = $row;

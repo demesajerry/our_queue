@@ -20,6 +20,7 @@
 				return false;
 			}		
 		}
+
 		public function get_user_details($id){
 			$this->db->select('a.*, p.position, os.official_station as official_station');
 			$this->db->from(ERDBDTRS.".users a");
@@ -78,11 +79,21 @@
 			}
 		}
 
+		public function count_where($table,$where){
+			$this->db->select('*');
+			$this->db->from($table);
+			foreach($where as $key=>$val){
+				$this->db->where($key,$val);
+			}
+			return $this->db->count_all_results();
+		}
+
 		public function delete($table,$where){
 			foreach($where as $key=>$val){
 				$this->db->where($key,$val);
 			}
 			$this->db->delete($table);
+			// echo $this->db->last_query();
 		}
 
 		public function finished_docs(){
@@ -370,5 +381,4 @@
 			}
 		}
 	}
-?>
 

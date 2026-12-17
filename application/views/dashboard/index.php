@@ -1,3 +1,6 @@
+<style>
+
+</style>
   <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <div class="content-header">
@@ -23,13 +26,12 @@
         <div class="row">
           <div class="col-12 col-sm-6 col-md-3">
             <div class="info-box">
-              <span class="info-box-icon bg-info elevation-1"><i class="fas fa-cog"></i></span>
+              <span class="info-box-icon uplb-bg-red elevation-1"><i class="fas fa-cog"></i></span>
 
               <div class="info-box-content">
-                <span class="info-box-text">New Application</span>
-                <span class="info-box-number">
-                  10
-                  <small>%</small>
+                <span class="info-box-text">SAIS Concerns</span>
+                <span class="info-box-number" id="box1">
+                  0
                 </span>
               </div>
               <!-- /.info-box-content -->
@@ -39,11 +41,13 @@
           <!-- /.col -->
           <div class="col-12 col-sm-6 col-md-3">
             <div class="info-box mb-3">
-              <span class="info-box-icon bg-danger elevation-1"><i class="fas fa-thumbs-up"></i></span>
+              <span class="info-box-icon uplb-bg-yellow elevation-1"><i class="fas fa-thumbs-up"></i></span>
 
               <div class="info-box-content">
-                <span class="info-box-text">For Renewal</span>
-                <span class="info-box-number">41,410</span>
+                <span class="info-box-text">Admission</span>
+                <span class="info-box-number" id="box2">
+                0
+                </span>
               </div>
               <!-- /.info-box-content -->
             </div>
@@ -56,11 +60,13 @@
 
           <div class="col-12 col-sm-6 col-md-3">
             <div class="info-box mb-3">
-              <span class="info-box-icon bg-success elevation-1"><i class="fas fa-shopping-cart"></i></span>
+              <span class="info-box-icon uplb-bg-green elevation-1"><i class="fa fa-book"></i></span>
 
               <div class="info-box-content">
-                <span class="info-box-text">For Payment</span>
-                <span class="info-box-number">760</span>
+                <span class="info-box-text">Transcript</span>
+                <span class="info-box-number" id="box3">
+                0
+                </span>
               </div>
               <!-- /.info-box-content -->
             </div>
@@ -69,11 +75,13 @@
           <!-- /.col -->
           <div class="col-12 col-sm-6 col-md-3">
             <div class="info-box mb-3">
-              <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-users"></i></span>
+              <span class="info-box-icon uplb-bg-gray elevation-1"><i class="fas fa-users"></i></span>
 
               <div class="info-box-content">
-                <span class="info-box-text">Delinquent</span>
-                <span class="info-box-number">2,000</span>
+                <span class="info-box-text">Records and Appraisal</span>
+                <span class="info-box-number" id="box4">
+                0
+                </span>
               </div>
               <!-- /.info-box-content -->
             </div>
@@ -85,66 +93,57 @@
       <div class="content">
         <div class="container-fluid">
           <div class="row">
-            <div class="col-lg-12">
+            <!-- Next Div -->
+            <div class="col-lg-6">
               <div class="card">
                 <div class="card-header">
-                  <h3 class="card-title">Linked Business</h3>
+                  <h3 class="card-title">Daily Client Count</h3>
                   <div class="card-tools">
                   </div>
                 </div>
                 <div class="card-body">
-                    <table class="table table-striped table-bordered table-hover" id="viewresult">
-                    <thead>
-                        <tr >
-                          <th width="10%">Business Application No.</th>
-                          <th width="25%">Business Name</th>
-                          <th width="15%">Owner Name</th>
-                          <th width="20%">Business Address</th>
-                          <th width="10%">Progress</th>
-                          <th width="10%">Status</th>
-                          <th width="10%">Action</th>
-                        </tr>
-                    </thead>
-                    <?php 
-                    if($list != false){
-                        foreach($list as $value){ 
-                    ?>
-                    <tr>
-                        <td><?php echo $value->link_id; ?></td>
-                        <td><?php echo $value->label; ?></td>
-                        <td><?php echo ($value->status=='0')?'ENABLED':'DISABLED'; ?></td>
-                        <td></td>
-                        <td>
-                          <div class="progress">
-                            <div class="progress-bar bg-primary progress-bar-striped" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" style="width: 20%">
-                              <span class="sr-only">20% Complete (success)</span>
-                            </div>
-                          </div>  
-                        </td>
-                        <td><span class="badge badge-success">For Evaluation</span></td>
-                        <td>
-                          <center>
-                            <div class="btn-group">
-                              <button type="button" class="btn btn-default">Action</button>
-                              <button type="button" class="btn btn-danger dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                                <span class="sr-only">Toggle Dropdown</span>
-                              </button>
-                              <div class="dropdown-menu" role="menu" style="">
-                                <a class="dropdown-item" href="#">View Business detail</a>
-                                <a class="dropdown-item" href="#">View Assessment</a>
-                                <a class="dropdown-item" href="#">Attach Proof of Payment</a>
-                                <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="#">View 2022 Business detail</a>
-                              </div>
-                            </div>
-                          </center>
-                        </td>
-                    </tr>
-                    <?php 
-                        }
-                    }
-                    ?>
-                </table>
+                     <canvas id="daily_graph"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Client per Services</h3>
+                  <div class="card-tools">
+                  </div>
+                </div>
+                <div class="card-body">
+                     <canvas id="client_per_services"></canvas>
+                </div>
+              </div>
+            </div>
+            <!-- Next Div -->
+            <div class="col-lg-3">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Client per Window</h3>
+                  <div class="card-tools">
+                  </div>
+                </div>
+                <div class="card-body">
+                  <canvas id="client_per_window"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Div -->
+            <div class="col-lg-12">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Calendar</h3>
+                  <div class="card-tools">
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div id='calendar-wrap'>
+                     <div id='calendar'></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -154,3 +153,6 @@
       <!-- END Section -->
     </section>
   </div>
+<script src="<?= base_url(); ?>assets/js/chart.js"></script>
+<script src='<?php echo base_url(); ?>assets/js/fullcalendar.min.js'></script>
+<?php  $this->load->view('dashboard/dashboard_js'); ?>

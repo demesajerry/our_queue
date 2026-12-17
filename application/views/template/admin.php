@@ -5,14 +5,14 @@ scratch. This page gets rid of all links and provides the needed markup only.
 -->
 <html lang="en">
 <head>
-  <link rel="manifest" href="<?= base_url(); ?>/manifest.json">
+  <!-- <link rel="manifest" href="<?= base_url(); ?>manifest.json"> -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LGU-LB</title>
-  <link rel="icon" href="<?php echo base_url('assets/images/lblogo.png'); ?>">
+  <title>OUR-Queue</title>
+  <link rel="icon" href="<?php echo base_url('assets/images/logo.png'); ?>">
   <!-- Google Font: Source Sans Pro -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-  <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/select2/css/select2.min.css">
+<!--   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+ -->  <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/select2/css/select2.min.css">
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/fontawesome-free/css/all.min.css">
   <link rel="stylesheet" href="<?= base_url() ?>assets/dist/css/adminlte.min.css">
@@ -22,23 +22,13 @@ scratch. This page gets rid of all links and provides the needed markup only.
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/daterangepicker/daterangepicker.css">
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
   <link rel="stylesheet" href="<?= base_url() ?>assets/plugins/toastr/toastr.min.css">
-  <link rel="stylesheet" href="<?php echo base_url(); ?>assets/font-awesome-4.7.0/css/font-awesome.min.css">
-  <!-- Theme style -->
+  <link rel="stylesheet" href="<?= base_url() ?>assets/font-awesome-4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="<?= base_url() ?>assets/css/our_theme.css">
+  <link rel="stylesheet" href="<?= base_url() ?>assets/css/our_loader.css">
   <!-- jQuery -->
   <script src="<?= base_url() ?>assets/plugins/jquery/jquery.min.js"></script>
-  <style>
-    .dataTables_length {
-        float: left !important;
-    }
-    .dataTables_filter{
-        float: right !important;
-    }
-    .d-md-inline {
-    display: inline!important;
-    }
-  </style>
 </head>
-<body class="hold-transition sidebar-mini">
+<body class="hold-transition sidebar-mini <?= isset($collapse)?'sidebar-collapse':''; ?>">
 <div class="wrapper">
 
   <!-- Navbar -->
@@ -49,7 +39,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
         <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
       <li class="nav-item d-none d-sm-inline-block">
-        <a href="https://losbanos.gov.ph" class="nav-link">losbanos.gov.ph</a>
+        <a href="https://our.uplb.edu.ph" class="nav-link uplb-red">our.uplb.edu.ph</a>
       </li>
     </ul>
 
@@ -165,7 +155,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
             <img src="<?= base_url() ?>assets/dist/img/avatar4.png" class="img-circle elevation-2" alt="User Image">
 
             <p>
-              <?= $userdata->fullname ?>
+              <?= html_escape($userdata->fullname) ?>
 <!--               <small>Member since Nov. 2012</small>
  -->            </p>
           </li>
@@ -185,8 +175,8 @@ scratch. This page gets rid of all links and provides the needed markup only.
           </li>
  -->          <!-- Menu Footer-->
           <li class="user-footer">
-<!--             <a href="#" class="btn btn-default btn-flat">Profile</a>
- -->            <a href="#" class="btn btn-default btn-flat float-right" id="signout">Sign out</a>
+            <a href="#" class="btn btn-default btn-flat" id="update_pw">Change Password</a>
+            <a href="#" class="btn btn-default btn-flat float-right" id="signout">Sign out</a>
           </li>
         </ul>
       </li>
@@ -195,21 +185,21 @@ scratch. This page gets rid of all links and provides the needed markup only.
           <i class="fas fa-expand-arrows-alt"></i>
         </a>
       </li>
-<!--       <li class="nav-item">
+      <li class="nav-item">
         <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
           <i class="fas fa-th-large"></i>
         </a>
       </li>
- -->    </ul>
+    </ul>
   </nav>
   <!-- /.navbar -->
 
   <!-- Main Sidebar Container -->
-  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+  <aside class="main-sidebar sidebar-dark-primary elevation-4 sidebar-uplb">
     <!-- Brand Logo -->
-    <a href="index3.html" class="brand-link">
-      <img src="<?= base_url() ?>assets/images/lblogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
-      <span class="brand-text font-weight-light">LGU LB</span>
+    <a href="#" class="brand-link">
+      <img src="<?= base_url() ?>assets/images/logo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">UPLB OUR</span>
     </a>
 
     <!-- Sidebar -->
@@ -220,14 +210,14 @@ scratch. This page gets rid of all links and provides the needed markup only.
           <img src="<?= base_url() ?>assets/dist/img/avatar4.png" class="img-circle elevation-2" alt="User Image">
         </div>
         <div class="info">
-          <a href="#" class="d-block"><?= $userdata->fullname ?></a>
+          <a href="#" class="d-block"><?= html_escape($userdata->fullname) ?></a>
         </div>
       </div>
 
       <!-- SidebarSearch Form -->
       <div class="form-inline">
         <div class="input-group" data-widget="sidebar-search">
-          <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+          <input name="gen_search" class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
           <div class="input-group-append">
             <button class="btn btn-sidebar">
               <i class="fas fa-search fa-fw"></i>
@@ -250,6 +240,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <!-- /.sidebar -->
   </aside>
   <?php  $this->load->view($content); ?>
+  <?php  $this->load->view("template/spinner"); ?>
   <!-- Control Sidebar -->
   <aside class="control-sidebar control-sidebar-dark">
     <!-- Control sidebar content goes here -->
@@ -267,10 +258,33 @@ scratch. This page gets rid of all links and provides the needed markup only.
       
     </div>
     <!-- Default to the left -->
-    <strong>LGU Los Baños
+    <strong class="uplb-red">UPLB Office of the University Registrar
   </footer>
+  <aside class="control-sidebar control-sidebar-dark">
+    <!-- Control sidebar content goes here -->
+    <div class="p-3">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column nav-collapse-hide-child nav-compact nav-child-indent">
+          <li>      
+            <a class="nav-link" data-widget="control-sidebar" href="#">
+              <i class="fa fa-users"></i><p> DPS-IS</p>
+            </a>
+          </li>
+          <li>      
+            <a class="nav-link" data-widget="control-sidebar" href="#">
+              <i class="fa fa-file-text-o"></i><p> Transcript-IS</p>
+            </a>
+          </li>
+        </ul>
+      </nav>      
+      <!-- Content of the sidebar goes here -->
+    </div>
+  </aside>
 </div>
 <!-- ./wrapper -->
+<!-- date picker (uses AdminLTE jQuery 3.x; removed duplicate jQuery 1.12.4) -->
+<link rel="stylesheet" href="<?php echo base_url(); ?>assets/js/jquery-ui.css">
+<script src="<?php echo base_url(); ?>assets/js/jquery-ui.js"></script>
 
 <!-- REQUIRED SCRIPTS -->
 <script src="<?= base_url() ?>assets/plugins/datatables/jquery.dataTables.min.js"></script>
@@ -294,8 +308,39 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="<?= base_url() ?>assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 <!-- AdminLTE App -->
 <script src="<?= base_url() ?>assets/dist/js/adminlte.min.js"></script>
+<!-- OUR-IS Ported Loader & Unified UI Layer -->
+<script src="<?= base_url() ?>assets/js/our_loader.js"></script>
+<script src="<?= base_url() ?>assets/js/our_queue_ui.js"></script>
 
 <script type="text/javascript">
+  var color_palette = ["#00573F","#9AB0A6","#677C72","#00527A","#3F83AF","#FFB81C","#4F4538","#B6A999","#00AC73","#006E61","#BFA5A7","#897174","#484A00","#7C7A1A","#924222"];
+  function random_colors(){
+    var color = color_palette[Math.floor(Math.random() * color_palette.length)];
+    return color;
+  }
+  function arraysIntersect(arr1, arr2) {
+  // Iterate over each element in arr1
+  for (var i = 0; i < arr1.length; i++) {
+    // Check if the current element of arr1 exists in arr2
+    if ($.inArray(arr1[i], arr2) !== -1) {
+      // If found, arrays intersect
+      return true;
+    }
+  }
+  // If no common element found, arrays do not intersect
+  return false;
+}
+
+  function get_month_days(){
+    var today = new Date(); // current date
+    var end = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(); // end date of month
+    var result = [];
+
+    for(let i = 1; i <= end; i++){
+       result.push(i < 10 ? '0'+ i: i)
+    }
+    return result;
+  }
 var Toast = Swal.mixin({
   toast: true,
   position: 'top-end',
@@ -305,13 +350,12 @@ var Toast = Swal.mixin({
 var baseurl = "<?= base_url(); ?>";
 $('.select2').select2({ width: '100%' });
 
-var baseurl = "<?php echo base_url();?>"; 
 $(document).ready(function () {
   $('.daterange').daterangepicker({
     autoUpdateInput: true,
     autoApply: true,
     locale: {
-      format: 'Y-MM-D'
+      format: 'MMM D, YYYY'
     }
   });
 
@@ -321,6 +365,10 @@ $(document).ready(function () {
 
 });
 </script>
+<link href="<?php echo base_url(); ?>assets/js/summernote-0.8.18/summernote.min.css" rel="stylesheet">
+<script src="<?php echo base_url(); ?>assets/js/summernote-0.8.18/summernote.min.js"></script>
+<?php  $this->load->view('template/admin_modal'); ?>
+<?php  $this->load->view('template/admin_js'); ?>
 
 </body>
 </html>

@@ -14,7 +14,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/travel_order';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -128,7 +128,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/dv';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -289,7 +289,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/fixed_dv';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -368,7 +368,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/obr';
 		$this->data['img'] = $this->input->post('img');
 		$doc_details = new stdClass();
@@ -432,7 +432,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/ors';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -500,7 +500,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/burs';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -575,7 +575,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/iot';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -729,7 +729,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/cotc';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -878,7 +878,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/travel_report';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -992,7 +992,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/conc';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -1089,7 +1089,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/ca_liquidation';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -1231,7 +1231,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/ada';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');
@@ -1360,7 +1360,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/jo_mis';
 		$this->data['img'] = $this->input->post('img');
 		$doc_details = new stdClass();
@@ -1432,7 +1432,7 @@ class Pdf_generator extends MY_Controller {
 		$this->load->model('Admin_model', '', TRUE);
 		$this->load->model('Viewdoc_model', '', TRUE);
 		$this->load->model('User_information_model', '', TRUE);
-		$this->data['userdata'] = $this->session->userdata('ses_data');
+		$this->data['userdata'] = $this->session->userdata(SESSION_DATA);
 		$this->data['content'] = 'pdf_generator/default';
 		$this->data['img'] = $this->input->post('img');
 		$dtsno = $this->input->post('dtsno');

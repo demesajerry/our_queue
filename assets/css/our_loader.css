@@ -1,0 +1,441 @@
+/* ==========================================================================
+ * OUR-IS Pagaraw Transparent Loading Animation System
+ * Harmonized with UPLB Palette: Green (#00573F), Maroon (#8A1538), Gold (#FFB81C)
+ * Transparent overlay + muted page lock state + animated Pagaraw orbital emblem
+ * + fast shrink-and-fly-away exit animation.
+ * ========================================================================== */
+
+:root {
+  --our-uplb-green: #00573F;
+  --our-uplb-maroon: #8A1538;
+  --our-uplb-gold: #FFB81C;
+  --our-text-main: #12201b;
+  --our-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --our-ease-orbital: cubic-bezier(0.45, 0.15, 0.55, 0.85);
+  --our-ease-wing: cubic-bezier(0.44, 0.05, 0.56, 0.95);
+}
+
+@keyframes our-orbit-cw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes our-orbit-ccw {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes our-progress-sweep {
+  0% { transform: translateX(-100%) scaleX(0.35); }
+  50% { transform: translateX(30%) scaleX(0.65); }
+  100% { transform: translateX(100%) scaleX(0.35); }
+}
+
+@keyframes our-minimal-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes our-pagaraw-clap-front {
+  0%   { transform: rotate(-14deg) scaleY(1); }
+  45%  { transform: rotate(19deg) scaleY(0.84); }
+  55%  { transform: rotate(21deg) scaleY(0.82); }
+  100% { transform: rotate(-14deg) scaleY(1); }
+}
+
+@keyframes our-pagaraw-clap-back {
+  0%   { transform: rotate(-8deg) scaleY(0.98); }
+  45%  { transform: rotate(22deg) scaleY(0.82); }
+  55%  { transform: rotate(24deg) scaleY(0.80); }
+  100% { transform: rotate(-8deg) scaleY(0.98); }
+}
+
+@keyframes our-pagaraw-bob {
+  0%   { transform: translateY(-2px); }
+  50%  { transform: translateY(2px); }
+  100% { transform: translateY(-2px); }
+}
+
+@keyframes our-pagaraw-fly-away {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  35% {
+    opacity: 0.92;
+    transform: translate(12px, -16px) scale(0.84) rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(48px, -62px) scale(0.36) rotate(-12deg);
+  }
+}
+
+@keyframes our-status-exit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.94);
+  }
+}
+
+/* Muted/disabled visual lock state on underlying page while loader is active */
+.wrapper > *:not(#modal-overlay):not(#our-top-progress),
+.modal.show .modal-dialog {
+  transition: filter 220ms var(--our-ease-standard), opacity 220ms var(--our-ease-standard);
+}
+
+body.our-page-locked .wrapper > *:not(#modal-overlay):not(#our-top-progress),
+body.our-page-locked .modal.show .modal-dialog {
+  filter: saturate(0.45) contrast(0.94);
+  opacity: 0.68;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Top Indeterminate Progress Bar */
+#our-top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100000;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--our-ease-standard), visibility 200ms var(--our-ease-standard);
+}
+
+#our-top-progress.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.our-top-progress-bar {
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(90deg, var(--our-uplb-green) 0%, var(--our-uplb-gold) 50%, var(--our-uplb-maroon) 100%);
+  transform-origin: left center;
+  animation: our-progress-sweep 1.25s var(--our-ease-orbital) infinite;
+}
+
+/* Global full-screen transparent lock layer — no dark curtain, no white modal card */
+#modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 99999;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms var(--our-ease-standard), visibility 200ms var(--our-ease-standard);
+}
+
+#modal-overlay.active,
+#modal-overlay[style*="display: block"],
+#modal-overlay[style*="display:block"] {
+  display: flex !important;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Exit state: immediately non-blocking while Pagaraw shrinks & flies away */
+#modal-overlay.is-exiting {
+  display: flex !important;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none !important;
+}
+
+.our-loader-minimal,
+.our-loader-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-align: center;
+  animation: our-minimal-enter 200ms var(--our-ease-standard) both;
+}
+
+/* Orbital Dual-Ring + Dashed Halo Container */
+.our-orbit {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.our-orbit-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(0, 87, 63, 0.28);
+  animation: our-orbit-cw 6s linear infinite;
+}
+
+.our-orbit-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid rgba(0, 87, 63, 0.14);
+  border-top-color: var(--our-uplb-green);
+  border-right-color: var(--our-uplb-gold);
+  animation: our-orbit-cw 0.9s var(--our-ease-orbital) infinite;
+  box-sizing: border-box;
+}
+
+.our-orbit-inner {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 4px solid rgba(138, 21, 56, 0.12);
+  border-bottom-color: var(--our-uplb-maroon);
+  animation: our-orbit-ccw 1.25s var(--our-ease-orbital) infinite;
+  box-sizing: border-box;
+}
+
+/* Animated Pagaraw Emblem (winged-carabao silhouette, no embedded text) */
+.our-pagaraw-svg {
+  position: relative;
+  z-index: 2;
+  width: 66px;
+  height: 58px;
+  overflow: visible;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.16));
+}
+
+.pagaraw-wing-back {
+  transform-origin: 48px 28px;
+  animation: our-pagaraw-clap-back 1.35s var(--our-ease-wing) infinite;
+}
+
+.pagaraw-wing-front {
+  transform-origin: 44px 31px;
+  animation: our-pagaraw-clap-front 1.35s var(--our-ease-wing) infinite;
+}
+
+.pagaraw-body {
+  transform-origin: 46px 38px;
+  animation: our-pagaraw-bob 1.35s var(--our-ease-wing) infinite;
+}
+
+/* Shrink-and-fly-away exit motion */
+#modal-overlay.is-exiting .our-orbit {
+  animation: our-pagaraw-fly-away 320ms var(--our-ease-standard) forwards;
+}
+
+#modal-overlay.is-exiting .our-loader-text {
+  animation: our-status-exit 220ms var(--our-ease-standard) forwards;
+}
+
+.our-loader-text {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--our-text-main);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(0, 87, 63, 0.18);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Compact Dual-Ring Spinner for inline / DataTables / modal pills */
+.our-spinner-ring {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 87, 63, 0.16);
+  border-top-color: var(--our-uplb-green);
+  border-right-color: var(--our-uplb-gold);
+  animation: our-orbit-cw 0.9s var(--our-ease-orbital) infinite;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.our-spinner-ring.our-orbit-outer {
+  width: auto;
+  height: auto;
+  border-width: 4px;
+}
+
+.our-spinner-ring::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-bottom-color: var(--our-uplb-maroon);
+  border-left-color: rgba(255, 184, 28, 0.85);
+  animation: our-orbit-ccw 0.78s linear infinite;
+}
+
+.our-spinner-ring.our-orbit-outer::after {
+  content: none;
+}
+
+.our-spinner-ring-sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2.2px;
+}
+
+.our-spinner-ring-sm::after {
+  inset: 3px;
+  border-width: 2px;
+}
+
+/* Crisp Inline Button Spinner */
+.our-btn-spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.45em;
+  vertical-align: -0.14em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.35);
+  animation: our-orbit-cw 0.72s var(--our-ease-orbital) infinite;
+  box-sizing: border-box;
+}
+
+.our-btn-busy,
+button[data-our-busy="1"],
+a[data-our-busy="1"] {
+  pointer-events: none;
+  opacity: 0.82;
+  cursor: wait !important;
+  transition: opacity 160ms var(--our-ease-standard);
+}
+
+/* DataTables processing indicator — transparent minimal floating spinner */
+div.dataTables_wrapper div.dataTables_processing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto !important;
+  min-width: 0;
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(0, 87, 63, 0.16) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+  color: var(--our-text-main) !important;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 20;
+}
+
+.our-dt-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Modal-scoped loading overlay — transparent shield with minimal floating spinner */
+.modal-content.our-modal-is-loading {
+  position: relative;
+}
+
+.our-modal-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  animation: our-minimal-enter 180ms var(--our-ease-standard) both;
+}
+
+.our-modal-loading-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(0, 87, 63, 0.18);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--our-text-main);
+}
+
+/* Inline table / section placeholder loader */
+.our-inline-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #4b5563;
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 10px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .our-orbit-halo,
+  .our-orbit-outer,
+  .our-orbit-inner,
+  .our-spinner-ring,
+  .our-spinner-ring::after,
+  .our-btn-spinner,
+  .our-top-progress-bar,
+  .pagaraw-wing-back,
+  .pagaraw-wing-front,
+  .pagaraw-body {
+    animation-duration: 2.4s;
+  }
+  .our-loader-minimal,
+  .our-loader-card,
+  .our-modal-loading-overlay,
+  #modal-overlay.is-exiting .our-orbit,
+  #modal-overlay.is-exiting .our-loader-text {
+    animation: none;
+  }
+  #modal-overlay.is-exiting {
+    opacity: 0;
+  }
+}

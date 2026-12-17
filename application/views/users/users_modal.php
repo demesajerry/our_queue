@@ -67,6 +67,16 @@
               </select>
             </div>
           </div>
+          <div class="form-group row">
+            <label for="access" class="col-sm-3 col-form-label">Window #: </label>
+            <div class="col-sm-9">
+              <select name="window_id" id="window_id" class="form-control select2" style="width: 100%" required="required">
+                <?php foreach($windows_list as $val){
+                  echo "<option value='".$val->id."'>".$val->description."</option>";
+                }?>
+              </select>
+            </div>
+          </div>
         </div>
         <div class="modal-footer justify-content-between">
           <button type="button" class="btn btn-default" data-dismiss="modal">

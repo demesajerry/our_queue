@@ -2,13 +2,13 @@
 
 $config = array(
     'protocol' => 'smtp', // 'mail', 'sendmail', or 'smtp'
-    'smtp_host' => 'smtp.googlemail.com', 
-    'smtp_port' => 465,
-    'smtp_user' => 'bplo@losbanos.gov.ph',
-    'smtp_pass' => 'dwdhhuhgkfljiozl',
-    'smtp_crypto' => 'ssl', //can be 'ssl' or 'tls' for example
-    'mailtype' => 'html', //plaintext 'text' mails or 'html'
-    'smtp_timeout' => '4', //in seconds
+    'smtp_host' => env('SMTP_HOST', 'smtp.googlemail.com'),
+    'smtp_port' => (int) env('SMTP_PORT', 465),
+    'smtp_user' => env('SMTP_USER', ''),
+    'smtp_pass' => env('SMTP_PASS', ''),
+    'smtp_crypto' => env('SMTP_CRYPTO', 'ssl'), // 'ssl' or 'tls'
+    'mailtype' => 'html', // 'text' or 'html'
+    'smtp_timeout' => '4', // in seconds
     'charset' => 'utf-8',
     'wordwrap' => TRUE,
 );

@@ -153,7 +153,7 @@ processResults: function (data) {
             return {
                 results: $.map(data, function (item) {
                     return {
-                        text: item.link,
+                        text: item.label,
                         id: item.link_id
                     }
                 })

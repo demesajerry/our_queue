@@ -86,3 +86,5 @@ defined('EXIT__AUTO_MAX')      OR define('EXIT__AUTO_MAX', 125); // highest auto
 
 //dev defined
 defined('ERDBDTRS')    OR define('ERDBDTRS', 'erdb_dtrs');
+defined('SESSION_DATA')    OR define('SESSION_DATA', 'SESSION_DATA');
+defined('TRANSCRIPT_API')    OR define('TRANSCRIPT_API', env('OUR_IS_API_URL', 'http://10.0.29.253/our_is/Api/'));
